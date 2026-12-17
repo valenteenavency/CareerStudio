@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerStudio - AI Analyzer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Bebas+Neue&family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;600&family=Lexend:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  
+  @keyframes checkBounce {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.confetti-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: confettiFloat 1.5s ease-out forwards;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes confettiFloat {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+:root{
+  --pink-hot:#e91e63;--pink-deep:#af1b7b;
+  --bg-grad:linear-gradient(135deg,#af1b7b 0%,#e91e65 100%);
+  --accent:#af1b7b;--user-bg:#8e24aa;
+  --gold:#ffb300;--btn-login:#ffb703;
+  --card-bg:#fff;--text-main:#333;--text-muted:#777;
+  --border-clr:#e0e0e0;--chat-bg:#f8f8f9;
+  --toast-z:9999;
+}
+[data-theme="dark"]{
+  --card-bg:#1a1a2e;--text-main:#e2e8f0;--text-muted:#94a3b8;
+  --border-clr:#2d3748;--chat-bg:#0f172a;
+  --bg-grad:linear-gradient(135deg,#1a0a2e 0%,#2d1b69 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg-grad);height:100vh;display:flex;flex-direction:column;overflow:hidden;transition:background .3s;}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:14px 40px;color:white;z-index:100;}
+.navbar-logo{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:4px;cursor:pointer;}
+.navbar-links{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:700;}
+.navbar-links span{cursor:pointer;opacity:.9;transition:.2s;}
+.navbar-links span:hover{opacity:1;text-decoration:underline;}
+.btn-nav-login{background:var(--btn-login);color:#333;padding:9px 24px;border-radius:25px;font-weight:800;border:none;cursor:pointer;font-size:13px;font-family:'Nunito',sans-serif;}
+#auth-view{display:flex;flex-direction:column;height:100%;}
+.main-container{flex:1;display:flex;justify-content:center;align-items:center;}
+.auth-card{display:flex;width:870px;min-height:510px;max-height:90vh;background:var(--card-bg);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden;transition:background .3s;}
+.view-panel{display:none;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.auth-header h2{margin-top:0;color:var(--text-main);font-size:1.8rem;margin-bottom:6px;font-family:'Syne',sans-serif;font-weight:800;}
+.auth-header p{font-size:13px;color:var(--text-muted);margin-bottom:16px;}
+.view-panel input{width:100%;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--border-clr);border-radius:10px;outline:none;background:var(--card-bg);font-family:'Nunito',sans-serif;font-size:14px;color:var(--text-main);transition:.2s;}
+.view-panel input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(175,27,123,.12);}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,#7b2cbf,#af1b7b);color:white;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:15px;margin-top:6px;font-family:'Nunito',sans-serif;transition:.3s;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.switch-link{text-align:center;margin-top:14px;font-size:13px;color:var(--text-muted);cursor:pointer;}
+.switch-link:hover{color:var(--accent);}
+.contact-row{margin-bottom:10px;color:var(--text-muted);font-size:13px;}
+#main-ui{display:none;height:100vh;flex-direction:column;overflow:hidden;}
+.main-card{flex:1;display:flex;flex-direction:column;background:var(--card-bg);overflow:hidden;transition:background .3s;}
+#daily-tip{background:linear-gradient(90deg,#7b2cbf,#af1b7b);color:white;padding:9px 24px;font-family:'Nunito',sans-serif;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;}
+#daily-tip .tip-close{background:rgba(255,255,255,.2);border:none;color:white;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1;flex-shrink:0;}
+#step-progress{padding:8px 24px;background:var(--card-bg);border-bottom:1px solid var(--border-clr);flex-shrink:0;display:none;}
+.step-track{display:flex;align-items:center;gap:0;max-width:700px;margin:0 auto;}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:'Syne',sans-serif;flex-shrink:0;transition:.3s;border:2px solid var(--border-clr);background:var(--chat-bg);color:var(--text-muted);}
+.step-dot.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 0 0 4px rgba(175,27,123,.2);}
+.step-dot.done{background:#2ecc71;color:white;border-color:#2ecc71;}
+.step-line{flex:1;height:3px;background:var(--border-clr);transition:.3s;}
+.step-line.done{background:#2ecc71;}
+.step-label{font-family:'Lexend',sans-serif;font-size:9px;color:var(--text-muted);text-align:center;margin-top:3px;white-space:nowrap;}
+header{padding:12px 24px;border-bottom:1px solid var(--border-clr);display:flex;justify-content:space-between;align-items:center;background:var(--card-bg);flex-shrink:0;}
+.header-left{font-size:1.05rem;font-weight:800;color:var(--accent);display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.chat-box{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:22px;gap:16px;background:var(--chat-bg);scroll-behavior:smooth;}
+.msg-row{display:flex;width:100%;margin-bottom:14px;}
+.bot-row{justify-content:flex-start;}
+.user-row{justify-content:flex-end;}
+.msg-content{max-width:92%;display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:14px;font-size:.92rem;line-height:1.65;}
+.bot-row .msg-content{background:var(--card-bg);color:var(--text-main);border:1px solid var(--border-clr);border-top-left-radius:4px;}
+.user-row .msg-content{background:var(--user-bg);color:#fff;flex-direction:row-reverse;border-top-right-radius:4px;}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;}
+.bot-row .avatar{background:#f3e5f5;}
+.user-row .avatar{background:rgba(255,255,255,.2);}
+.input-area{padding:14px 24px;display:flex;justify-content:center;border-top:1px solid var(--border-clr);background:var(--card-bg);flex-shrink:0;}
+.input-wrapper{max-width:780px;width:100%;display:flex;align-items:center;background:var(--chat-bg);border-radius:50px;padding:5px 18px;border:1.5px solid var(--border-clr);transition:.3s;}
+.input-wrapper:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(175,27,123,.1);}
+input#user-input{flex:1;padding:10px 0;background:transparent;border:none;color:var(--text-main);outline:none;font-size:.97rem;font-family:'Nunito',sans-serif;}
+.options-wrapper{display:flex;justify-content:flex-start;width:100%;margin-bottom:14px;}
+.options-container{background:var(--card-bg);border:1px solid var(--border-clr);padding:12px 16px;border-radius:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:92%;}
+.chip{background:transparent;border:1.5px solid var(--accent);color:var(--accent);padding:7px 16px;border-radius:25px;cursor:pointer;font-size:.87rem;transition:.2s;font-weight:700;font-family:'Nunito',sans-serif;}
+.chip:hover{background:var(--accent);color:white;transform:translateY(-1px);}
+.report-card{background:var(--card-bg);border:1px solid var(--border-clr);border-radius:14px;padding:20px;width:100%;overflow-x:auto;margin-top:8px;}
+.skill-badge{background:#e8f5e9;border:1px solid #4caf50;color:#2e7d32;padding:4px 10px;border-radius:20px;font-size:12px;margin:3px;display:inline-block;font-weight:700;}
+.badge-easy{background:#4caf50;color:white;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;}
+.badge-medium{background:#ffb300;color:#333;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;}
+.badge-hard{background:#e53935;color:white;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;}
+.hl{font-weight:800;color:var(--accent);}
+.skel{background:linear-gradient(90deg,var(--border-clr) 25%,rgba(255,255,255,.4) 50%,var(--border-clr) 75%);background-size:400% 100%;animation:skelAnim 1.4s ease infinite;border-radius:8px;}
+@keyframes skelAnim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+#toast-container{position:fixed;top:20px;right:20px;z-index:var(--toast-z);display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{padding:12px 20px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:white;min-width:220px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:toastIn .35s cubic-bezier(.34,1.56,.64,1);pointer-events:all;display:flex;align-items:center;gap:10px;}
+.toast.success{background:linear-gradient(135deg,#2ecc71,#27ae60);}
+.toast.error{background:linear-gradient(135deg,#e53935,#c62828);}
+.toast.info{background:linear-gradient(135deg,#1976d2,#1565c0);}
+.toast.warning{background:linear-gradient(135deg,#f9a825,#e65100);}
+.toast.out{animation:toastOut .3s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px);height:0;padding:0;margin:0}}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8888;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+#modal-overlay.open{display:flex;}
+.modal-box{background:var(--card-bg);border-radius:20px;padding:32px;max-width:500px;width:92%;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fadeIn .35s ease;position:relative;max-height:85vh;overflow-y:auto;}
+.modal-close{position:absolute;top:14px;right:16px;background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);line-height:1;}
+#profile-panel{position:fixed;top:0;right:-360px;width:340px;height:100vh;background:var(--card-bg);box-shadow:-8px 0 32px rgba(0,0,0,.15);z-index:7777;transition:right .35s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:28px 24px;}
+#profile-panel.open{right:0;}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#af1b7b,#e91e63);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;box-shadow:0 8px 24px rgba(175,27,123,.35);}
+.profile-stat{background:var(--chat-bg);border-radius:12px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--border-clr);}
+.profile-stat-label{font-family:'Lexend',sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);}
+.profile-stat-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text-main);margin-top:2px;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-clr);}
+.lb-rank{font-family:'Bebas Neue',cursive;font-size:20px;width:32px;text-align:center;}
+.lb-name{flex:1;font-family:'Lexend',sans-serif;font-size:13px;font-weight:700;color:var(--text-main);}
+.lb-score{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--accent);}
+.lb-bar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent),#e91e63);margin-top:3px;}
+#badge-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;display:none;align-items:center;justify-content:center;}
+#badge-overlay.show{display:flex;animation:fadeIn .4s ease;}
+.badge-card{background:var(--card-bg);border-radius:24px;padding:36px 40px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:badgePop .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes badgePop{0%{transform:scale(0) rotate(-10deg)}80%{transform:scale(1.05)}100%{transform:scale(1) rotate(0)}}
+.htbl{width:100%;border-collapse:collapse;}
+.htbl th{padding:11px 14px;text-align:left;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.htbl td{padding:11px 14px;font-size:12.5px;vertical-align:middle;border-bottom:1px solid rgba(0,0,0,.05);}
+.htbl tbody tr:last-child td{border-bottom:none;}
+.htbl tbody tr:hover{filter:brightness(.97);}
+.htbl-student th{background:linear-gradient(90deg,#27ae60,#0288d1);color:white;font-family:'Syne',sans-serif;}
+.htbl-student tbody tr:nth-child(odd) td{background:linear-gradient(90deg,#f0fdf4,#f0fbff);}
+.htbl-student tbody tr:nth-child(even) td{background:linear-gradient(90deg,#e8fdf2,#e3f7ff);}
+.htbl-student td{font-family:'Lexend',sans-serif;color:#1a3a2a;}
+.htbl-student td:first-child{font-weight:700;color:#27ae60;}
+.htbl-it{background:#0d1117;}
+.htbl-it th{background:linear-gradient(90deg,#1565c0,#e65100);color:white;font-family:'IBM Plex Mono',monospace;letter-spacing:1.5px;}
+.htbl-it tbody tr:nth-child(odd) td{background:#161b27;}
+.htbl-it tbody tr:nth-child(even) td{background:#131720;}
+.htbl-it td{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#e2e8f0;border-bottom:1px solid #21262d;}
+.htbl-it td:first-child{color:#64b5f6;font-weight:700;}
+.htbl-researcher th{background:linear-gradient(90deg,#c2185b,#1565c0);color:white;font-family:'DM Serif Display',serif;font-size:12px;}
+.htbl-researcher tbody tr:nth-child(odd) td{background:linear-gradient(90deg,#fce4ec,#fdf5f8);}
+.htbl-researcher tbody tr:nth-child(even) td{background:linear-gradient(90deg,#e3f2fd,#f0f8ff);}
+.htbl-researcher td{font-family:'Lexend',sans-serif;color:#2c1810;}
+.htbl-researcher td:first-child{font-weight:700;color:#c2185b;}
+.htbl-startup th{background:#1a1a2e;color:white;font-family:'Space Grotesk',sans-serif;letter-spacing:.8px;}
+.htbl-startup tbody tr:nth-child(odd) td{background:white;}
+.htbl-startup tbody tr:nth-child(even) td{background:#f0f0f5;}
+.htbl-startup td{font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:#1a1a2e;}
+.htbl-technician th{background:linear-gradient(90deg,#f9a825,#e91e63);color:white;font-family:'Syne',sans-serif;}
+.htbl-technician tbody tr:nth-child(odd) td{background:linear-gradient(90deg,#fffde7,#fff9c4);}
+.htbl-technician tbody tr:nth-child(even) td{background:linear-gradient(90deg,#fce4ec,#fdf2f5);}
+.htbl-technician td{font-family:'Lexend',sans-serif;color:#333;}
+.htbl-academic{background:linear-gradient(135deg,#0f172a,#1e3a5f);}
+.htbl-academic th{background:rgba(255,255,255,.15);color:white;font-family:'Lexend',sans-serif;letter-spacing:1px;border-bottom:2px solid rgba(255,255,255,.2);}
+.htbl-academic tbody tr:nth-child(odd) td{background:rgba(255,255,255,.06);}
+.htbl-academic tbody tr:nth-child(even) td{background:rgba(255,255,255,.03);}
+.htbl-academic td{font-family:'Lexend',sans-serif;font-size:12px;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.07);}
+.htbl-academic td:first-child{color:#64b5f6;font-weight:700;}
+.htbl-outlook th{background:linear-gradient(90deg,#d97706,#f59e0b);color:white;font-family:'DM Serif Display',serif;}
+.htbl-outlook tbody tr:nth-child(odd) td{background:#fffdf0;}
+.htbl-outlook tbody tr:nth-child(even) td{background:#fef3c7;}
+.htbl-outlook td{font-family:'Lexend',sans-serif;color:#78350f;}
+.htbl-outlook td:first-child{font-weight:700;color:#d97706;}
+.row-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:800;flex-shrink:0;margin-right:6px;}
+.demand-pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;}
+@keyframes thankYouPop{0%{opacity:0;transform:scale(.7) translateY(20px)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes checkBounce{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0deg)}}
+@keyframes confettiFloat{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-80px) rotate(360deg);opacity:0}}
+.confetti-dot{position:absolute;width:8px;height:8px;border-radius:50%;animation:confettiFloat 1.2s ease-out forwards;pointer-events:none;}
+@keyframes snPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.chat-box::-webkit-scrollbar{width:5px;}
+.chat-box::-webkit-scrollbar-track{background:transparent;}
+.chat-box::-webkit-scrollbar-thumb{background:var(--border-clr);border-radius:3px;}
+</style>
+</head>
+<body>
+  
+<div id="toast-container"></div>
+<div id="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+<div id="profile-panel">
+  <button onclick="closeProfile()" style="background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:18px;float:right;">✕</button>
+  <div style="text-align:center;margin-bottom:24px;clear:both;">
+    <div class="profile-avatar" id="profile-avatar">👤</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text-main);" id="profile-name">—</div>
+    <div style="font-family:'Lexend',sans-serif;font-size:12px;color:var(--text-muted);" id="profile-email">—</div>
+  </div>
+  <div id="profile-stats"></div>
+  <button onclick="exportPDF()" class="btn-primary" style="margin-top:14px;background:linear-gradient(135deg,#1565c0,#e65100);">📄 Export PDF Report</button>
+  <button onclick="shareResults()" class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#2ecc71,#0288d1);">🔗 Share My Results</button>
+  <button onclick="openModal('goals')" class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#f9a825,#e91e63);">🎯 Career Goal Tracker</button>
+  <button onclick="openModal('leaderboard')" class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#7b2cbf,#af1b7b);">🏆 Leaderboard</button>
+</div>
+<div id="badge-overlay" onclick="document.getElementById('badge-overlay').classList.remove('show')">
+  <div class="badge-card">
+    <div style="font-size:64px;margin-bottom:12px;" id="badge-icon">🏅</div>
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);margin-bottom:8px;" id="badge-title">Achievement Unlocked!</div>
+    <div style="font-family:'Lexend',sans-serif;font-size:13px;color:var(--text-muted);margin-bottom:20px;" id="badge-desc">You earned a new badge!</div>
+    <button class="btn-primary" onclick="document.getElementById('badge-overlay').classList.remove('show')">Awesome! 🎉</button>
+  </div>
+</div>
+<!-- AUTH VIEW -->
+<div id="auth-view">
+  <nav class="navbar">
+    <div class="navbar-logo" onclick="showSection('register')">CAREERSTUDIO::</div>
+    <div class="navbar-links">
+      <span onclick="showSection('register')">Home</span>
+      <span onclick="showSection('about')">About</span>
+      <span onclick="showSection('team')">Team</span>
+      <span onclick="showSection('contact')">Contact</span>
+      <button id="theme-toggle-auth" onclick="toggleTheme()" style="background:rgba(255,255,255,.2);border:none;color:white;padding:7px 12px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:700;">🌙</button>
+      <button class="btn-nav-login" onclick="showSection('login')">Log In</button>
+    </div>
+  </nav>
+  <div class="main-container">
+    <div class="auth-card">
+      <div style="flex:1;background:linear-gradient(160deg,#b02a8f,#c52575,#e91e63);color:white;padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);"></div>
+        <div style="position:absolute;bottom:-30px;left:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:32px;letter-spacing:3px;margin-bottom:36px;">CareerStudio</div>
+        <div style="margin-bottom:28px;"><h3 style="margin:0;display:flex;align-items:center;gap:12px;font-size:18px;font-family:'Syne',sans-serif;"><span>📈</span> Analyze</h3><p style="margin:4px 0 0 30px;font-size:13px;opacity:.85;">Your domain knowledge deeply</p></div>
+        <div style="margin-bottom:28px;"><h3 style="margin:0;display:flex;align-items:center;gap:12px;font-size:18px;font-family:'Syne',sans-serif;"><span>🎓</span> Upgrade</h3><p style="margin:4px 0 0 30px;font-size:13px;opacity:.85;">Your current skill set</p></div>
+        <div><h3 style="margin:0;display:flex;align-items:center;gap:12px;font-size:18px;font-family:'Syne',sans-serif;"><span>🚀</span> Achieve</h3><p style="margin:4px 0 0 30px;font-size:13px;opacity:.85;">Your ultimate career success</p></div>
+      </div>
+      <div style="flex:1;padding:44px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;">
+        <div id="register-form" class="view-panel" style="display:block;">
+          <div class="auth-header"><h2>Sign Up</h2><p>Create an account to analyze your career path with AI.</p></div>
+          <form autocomplete="off" onsubmit="return false;" style="margin:0;padding:0;">
+            <input type="text" id="r-name" name="cs_fullname" autocomplete="new-password" placeholder="👤  Full Name">
+            <input type="email" id="r-email" name="cs_email" autocomplete="new-password" placeholder="✉️  Email Address">
+            <input type="password" id="r-pass" name="cs_pass" autocomplete="new-password" placeholder="🔒  Password">
+          </form>
+          <button onclick="register()" class="btn-primary" style="margin-top:4px;">Create Account</button>
+          <div onclick="showSection('login')" class="switch-link">Already have an account? <b>Sign In</b></div>
+        </div>
+        <div id="login-form" class="view-panel">
+          <div class="auth-header"><h2>Sign In</h2><p>Welcome back! Please login to your account.</p></div>
+          <form autocomplete="off" onsubmit="return false;" style="margin:0;padding:0;">
+            <input type="email" id="l-email" name="cs_le" autocomplete="new-password" placeholder="✉️  Email Address">
+            <input type="password" id="l-pass" name="cs_lp" autocomplete="new-password" placeholder="🔒  Password">
+          </form>
+          <button onclick="login()" class="btn-primary" style="margin-top:4px;">Log In</button>
+          <div onclick="showSection('forgot')" style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-muted);cursor:pointer;">Forgot password?</div>
+          <div onclick="showSection('register')" class="switch-link">Don't have an account? <b>Sign Up</b></div>
+        </div>
+        <div id="sec-forgot" class="view-panel">
+          <div class="auth-header"><h2 style="color:var(--accent);">Reset Password</h2><p>Enter your email to receive a reset OTP.</p></div>
+          <input type="email" id="fp-email" placeholder="Your Email Address">
+          <div id="fp-otp-row" style="display:none;">
+            <input type="text" id="fp-otp" placeholder="Enter OTP" style="margin-bottom:10px;">
+            <input type="password" id="fp-new" placeholder="New Password">
+          </div>
+          <button onclick="handleForgot()" class="btn-primary" id="fp-btn">Send OTP</button>
+          <div onclick="showSection('login')" class="switch-link">Back to Login</div>
+        </div>
+        <div id="sec-about" class="view-panel">
+          <div class="auth-header"><h2 style="color:var(--accent);">About Us</h2><p>CareerStudio helps students and professionals understand their skill level and find out what to improve to reach their dream career.</p></div>
+          <button class="btn-primary" style="background:#eee;color:#333;" onclick="showSection('login')">Back to Login</button>
+        </div>
+        <div id="sec-team" class="view-panel">
+          <div class="auth-header"><h2 style="color:var(--accent);">Our Team</h2><p>Meet the creators.</p></div>
+          <div style="display:flex;gap:12px;margin-bottom:24px;justify-content:center;flex-wrap:wrap;">
+            <div style="text-align:center;"><div style="width:52px;height:52px;background:linear-gradient(135deg,#f9f0ff,#e8f4ff);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">👨‍💻</div><strong style="font-size:.85rem;color:var(--text-main);">Pavithra</strong><br><span style="font-size:.72rem;color:var(--text-muted);">Tester</span></div>
+            <div style="text-align:center;"><div style="width:52px;height:52px;background:linear-gradient(135deg,#f0f9ff,#f0fff7);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">👩‍🔬</div><strong style="font-size:.85rem;color:var(--text-main);">Swega</strong><br><span style="font-size:.72rem;color:var(--text-muted);">DBA</span></div>
+            <div style="text-align:center;"><div style="width:52px;height:52px;background:linear-gradient(135deg,#fff7f0,#fffde7);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">👩‍🎓</div><strong style="font-size:.85rem;color:var(--text-main);">Tharunika</strong><br><span style="font-size:.72rem;color:var(--text-muted);">Design</span></div>
+            <div style="text-align:center;"><div style="width:52px;height:52px;background:linear-gradient(135deg,#f0fff7,#f3e5f5);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">👩‍💻</div><strong style="font-size:.85rem;color:var(--text-main);">Valenteena</strong><br><span style="font-size:.72rem;color:var(--text-muted);">Web Dev</span></div>
+          </div>
+          <button class="btn-primary" style="background:#eee;color:#333;" onclick="showSection('login')">Back to Login</button>
+        </div>
+        <div id="sec-contact" class="view-panel">
+          <div id="contact-form-area">
+            <div class="auth-header"><h2 style="color:var(--accent);">Contact Us</h2><p>Have questions?</p></div>
+            <div style="margin-bottom:18px;">
+              <div class="contact-row">📍 123 Tech Park, Innovation City</div>
+              <div class="contact-row">📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="780b0d0808170a0c381b190a1d1d0a0b0c0d1c1117561911">[email&#160;protected]</a></div>
+              <div class="contact-row">📞 +1 (555) 123-4567</div>
+            </div>
+            <input id="contact-msg" type="text" placeholder="Type your message...">
+            <button class="btn-primary" onclick="sendContactMessage()">Send Message</button>
+            <div class="switch-link" onclick="showSection('login')">Back to Login</div>
+          </div>
+          <div id="contact-thankyou" style="display:none;text-align:center;animation:thankYouPop .5s cubic-bezier(.34,1.56,.64,1) both;">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#af1b7b,#e91e63);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;animation:checkBounce .6s .2s cubic-bezier(.34,1.56,.64,1) both;">✅</div>
+            <h2 style="font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:#af1b7b;margin-bottom:8px;">Thank You!</h2>
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:6px;">Your message has been sent successfully.</p>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;">We'll reply within <b style="color:#af1b7b;">24 hours</b> 💌</p>
+            <div style="background:linear-gradient(135deg,#fdf2f8,#fce4ec);border-radius:14px;padding:14px;border:1px solid #f8b4d9;margin-bottom:20px;">
+              <div style="font-size:10px;color:#c2185b;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Your message</div>
+              <div id="thankyou-msg-preview" style="font-size:13px;color:#7b1fa2;font-style:italic;">"..."</div>
+            </div>
+            <button class="btn-primary" onclick="showSection('login')">Go to Login →</button>
+            <div class="switch-link" onclick="resetContactForm()">Send another message</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- CHAT UI -->
+<div id="main-ui">
+  <div class="main-card">
+    <div id="daily-tip">
+      <span>💡 <b>Career Tip:</b> <span id="tip-text">Update your LinkedIn profile to attract 3x more recruiter views!</span></span>
+      <button class="tip-close" onclick="document.getElementById('daily-tip').style.display='none'">✕</button>
+    </div>
+    <div id="step-progress">
+      <div class="step-track" id="step-track"></div>
+    </div>
+    <header>
+      <div class="header-left">🤖 AI Career Analyzer Studio</div>
+      <div class="header-right">
+        <div style="display:flex;align-items:center;background:var(--chat-bg);border:1px solid var(--border-clr);border-radius:25px;padding:5px 14px;gap:6px;">
+          <span style="font-size:13px;color:var(--text-muted);">🔍</span>
+          <input id="chat-search" placeholder="Search chat..." style="border:none;background:transparent;outline:none;font-size:12px;color:var(--text-main);width:110px;font-family:'Nunito',sans-serif;" oninput="searchChat(this.value)">
+        </div>
+        <button onclick="toggleTheme()" id="theme-toggle" style="background:var(--chat-bg);border:1px solid var(--border-clr);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--text-main);">🌙</button>
+        <button onclick="openProfile()" style="background:linear-gradient(135deg,#af1b7b,#e91e63);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;" title="Profile">👤</button>
+        <button onclick="location.reload()" style="background:#e53935;color:white;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif;font-size:12px;">Logout</button>
+      </div>
+    </header>
+    <div id="chat-box" class="chat-box"></div>
+    <div class="input-area">
+      <div class="input-wrapper">
+        <input type="text" id="user-input" placeholder="Type message here...">
+        <button onclick="bookmarkLastResult()" style="background:transparent;border:none;cursor:pointer;font-size:1.2rem;padding:0 6px;" title="Bookmark">🔖</button>
+        <button onclick="handleManualRestart()" style="background:transparent;color:var(--accent);border:none;cursor:pointer;font-size:1.4rem;padding:0;">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const API="http://localhost:3000/api";
+let currentUser=null;
+let selectedRatingValue = 5;
+let state={userTypeName:'',selectedDeptId:null,selectedDeptName:'',selectedDomainId:null,targetRoleId:null,score:0,questions:[],qIndex:0};
+
+/* ── DARK MODE ── */
+let isDark=localStorage.getItem('cs_theme')==='dark';
+function applyTheme(){document.documentElement.setAttribute('data-theme',isDark?'dark':'light');document.querySelectorAll('#theme-toggle,#theme-toggle-auth').forEach(i=>i.textContent=isDark?'☀️':'🌙');}
+function toggleTheme(){isDark=!isDark;localStorage.setItem('cs_theme',isDark?'dark':'light');applyTheme();showToast(isDark?'Dark mode on 🌙':'Light mode on ☀️','info');}
+applyTheme();
+
+/* ── TOAST ── */
+function showToast(msg,type='success',duration=3000){const icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<span style="font-size:16px;">${icons[type]||'ℹ️'}</span>${msg}`;document.getElementById('toast-container').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},duration);}
+
+/* ── STEP PROGRESS ── */
+const STEPS=['Level','Dept/Domain','Role','Quiz','Results','Roadmap','Outlook'];
+let currentStep=0;
+function initStepProgress(){
+  const track=document.getElementById('step-track');
+  track.innerHTML=STEPS.map((s,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><div class="step-dot ${i===0?'active':''}" id="sdot-${i}">${i+1}</div><div class="step-label">${s}</div></div>${i<STEPS.length-1?`<div class="step-line" id="sline-${i}"></div>`:''}`).join('');
+  document.getElementById('step-progress').style.display='block';
+}
+function advanceStep(n){
+  if(n<=currentStep)return;
+  for(let i=currentStep;i<n;i++){const d=document.getElementById(`sdot-${i}`);if(d){d.classList.remove('active');d.classList.add('done');}const l=document.getElementById(`sline-${i}`);if(l)l.classList.add('done');}
+  currentStep=n;const a=document.getElementById(`sdot-${n}`);if(a)a.classList.add('active');
+}
+
+/* ── SKELETON ── */
+function showSkeleton(){const d=document.createElement('div');d.id='skel-msg';d.innerHTML=`<div class="msg-row bot-row"><div class="msg-content" style="flex-direction:column;gap:8px;min-width:260px;"><div class="skel" style="height:14px;width:80%;"></div><div class="skel" style="height:12px;width:60%;"></div><div class="skel" style="height:12px;width:70%;"></div></div></div>`;document.getElementById('chat-box').appendChild(d);scrollToBottom();}
+function hideSkeleton(){const s=document.getElementById('skel-msg');if(s)s.remove();}
+
+/* ── QUIZ TIMER — FIXED (unique ID per question) ── */
+let quizTimer    = null;   // setInterval ID
+let timeLeft     = 30;     // countdown value
+let currentTimerEl = null; // direct DOM reference to the CURRENT timer span
+
+function startQuizTimer() {
+  timeLeft = 30;
+  if (quizTimer) { clearInterval(quizTimer); quizTimer = null; }
+
+  /* Find the LAST quiz-timer span — the one just rendered for this question */
+  var allTimers = document.querySelectorAll('.quiz-timer-span');
+  currentTimerEl = allTimers.length ? allTimers[allTimers.length - 1] : null;
+
+  quizTimer = setInterval(function() {
+    timeLeft--;
+
+    /* Update via the saved direct reference — no getElementById needed */
+    if (currentTimerEl) {
+      currentTimerEl.textContent = '⏱ ' + timeLeft + 's';
+      currentTimerEl.style.color = timeLeft <= 10 ? '#e53935' : 'var(--accent)';
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(quizTimer);
+      quizTimer = null;
+      autoAnswer();
+    }
+  }, 1000);
+}
+
+function stopQuizTimer() {
+  if (quizTimer) { clearInterval(quizTimer); quizTimer = null; }
+  currentTimerEl = null;
+}
+
+function autoAnswer() {
+  /* Disable all remaining chips so user can't click after timeout */
+  document.querySelectorAll('.chip:not([disabled])').forEach(function(c) {
+    c.disabled = true;
+    c.style.cursor = 'default';
+    c.style.opacity = '0.4';
+  });
+
+  var q = state.currentQuestion;
+  if (!q) return;
+
+  /* Show timeout + correct answer — same style as wrong answer */
+  addBotMsg(
+    '⏰ <b>Time\'s up!</b><br>' +
+    '❌ <b>Not answered.</b><br>' +
+    'The correct answer was: <b style="color:var(--accent);">' + q.correct_answer + '</b><br>' +
+    '<small style="color:var(--text-muted);">📖 Keep practicing this topic!</small>'
+  );
+
+  /* Adaptive difficulty: treat timeout same as wrong answer */
+  if (state.currentDifficulty === 'hard')        state.currentDifficulty = 'medium';
+  else if (state.currentDifficulty === 'medium') state.currentDifficulty = 'easy';
+
+  /* score stays the same (no point for timeout), advance to next question */
+  state.qIndex++;
+  setTimeout(askQuestion, 1800);
+}
+
+/* ── MODAL ── */
+function openModal(type){const c=document.getElementById('modal-content');if(type==='goals')c.innerHTML=renderGoalTracker();else if(type==='leaderboard')c.innerHTML=renderLeaderboard();else if(type==='bookmarks')c.innerHTML=renderBookmarks();else if(type==='share')c.innerHTML=renderSharePanel();else if(type==='tips')c.innerHTML=renderTipsPanel();document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+
+/* ── GOAL TRACKER ── */
+let goals=JSON.parse(localStorage.getItem('cs_goals')||'[]');
+function renderGoalTracker(){const rows=goals.map((g,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--chat-bg);border-radius:10px;margin-bottom:8px;border:1px solid var(--border-clr);"><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})" style="width:18px;height:18px;accent-color:var(--accent);"><span style="flex:1;font-family:'Lexend',sans-serif;font-size:13px;color:var(--text-main);${g.done?'text-decoration:line-through;opacity:.5':''}">${g.text}</span><span style="font-family:'Lexend',sans-serif;font-size:10px;color:var(--text-muted);">${g.deadline||''}</span><button onclick="removeGoal(${i})" style="background:transparent;border:none;cursor:pointer;color:#e53935;font-size:16px;">✕</button></div>`).join('')||'<p style="color:var(--text-muted);font-family:Lexend,sans-serif;font-size:13px;">No goals yet!</p>';const done=goals.filter(g=>g.done).length;return `<h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--text-main);margin-bottom:16px;">🎯 Career Goal Tracker</h2><div style="background:linear-gradient(90deg,var(--accent),#e91e63);border-radius:10px;padding:10px 16px;color:white;font-family:'Lexend',sans-serif;font-size:13px;margin-bottom:16px;">Progress: ${done}/${goals.length} goals ${done===goals.length&&goals.length>0?'🎉':''}<div style="height:6px;background:rgba(255,255,255,.3);border-radius:3px;margin-top:6px;"><div style="height:100%;width:${goals.length?Math.round(done/goals.length*100):0}%;background:white;border-radius:3px;"></div></div></div>${rows}<div style="display:flex;gap:8px;margin-top:12px;"><input id="new-goal-txt" placeholder="Add new goal..." style="flex:1;padding:10px;border:1.5px solid var(--border-clr);border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;background:var(--card-bg);color:var(--text-main);outline:none;"><input id="new-goal-dl" type="date" style="padding:10px;border:1.5px solid var(--border-clr);border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;background:var(--card-bg);color:var(--text-main);outline:none;"><button onclick="addGoal()" style="background:var(--accent);color:white;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:800;font-family:'Nunito',sans-serif;">Add</button></div>`;}
+function addGoal(){const txt=document.getElementById('new-goal-txt').value.trim(),dl=document.getElementById('new-goal-dl').value;if(!txt)return;goals.push({text:txt,done:false,deadline:dl});localStorage.setItem('cs_goals',JSON.stringify(goals));openModal('goals');showToast('Goal added!','success');}
+function toggleGoal(i){goals[i].done=!goals[i].done;localStorage.setItem('cs_goals',JSON.stringify(goals));openModal('goals');if(goals[i].done)showToast('Goal completed! 🎉','success');}
+function removeGoal(i){goals.splice(i,1);localStorage.setItem('cs_goals',JSON.stringify(goals));openModal('goals');}
+
+/* ── LEADERBOARD ── */
+let leaderboard=JSON.parse(localStorage.getItem('cs_lb')||'[]');
+function updateLeaderboard(name,score){const idx=leaderboard.findIndex(e=>e.name===name);if(idx>=0){if(score>leaderboard[idx].score)leaderboard[idx].score=score;}else leaderboard.push({name,score});leaderboard.sort((a,b)=>b.score-a.score);leaderboard=leaderboard.slice(0,10);localStorage.setItem('cs_lb',JSON.stringify(leaderboard));}
+function renderLeaderboard(){const medals=['🥇','🥈','🥉'];const rows=leaderboard.map((e,i)=>`<div class="lb-row"><div class="lb-rank" style="color:${i<3?['#ffd700','#c0c0c0','#cd7f32'][i]:'var(--text-muted)'}">${medals[i]||i+1}</div><div><div class="lb-name">${e.name}</div><div class="lb-bar" style="width:${e.score}%;"></div></div><div class="lb-score">${e.score}%</div></div>`).join('')||'<p style="color:var(--text-muted);font-family:Lexend,sans-serif;font-size:13px;">No scores yet!</p>';return `<h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--text-main);margin-bottom:16px;">🏆 Leaderboard</h2>${rows}`;}
+
+/* ── BOOKMARKS ── */
+let bookmarks=JSON.parse(localStorage.getItem('cs_bookmarks')||'[]');
+function bookmarkLastResult(){const msgs=document.querySelectorAll('.bot-row .msg-content');if(!msgs.length){showToast('Nothing to bookmark yet!','warning');return;}bookmarks.push({text:msgs[msgs.length-1].innerText.substring(0,120)+'…',time:new Date().toLocaleString(),type:state.userTypeName||'General'});if(bookmarks.length>20)bookmarks.shift();localStorage.setItem('cs_bookmarks',JSON.stringify(bookmarks));showToast('Bookmarked! 🔖','success');}
+function renderBookmarks(){const rows=bookmarks.slice().reverse().map(b=>`<div style="background:var(--chat-bg);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border-clr);"><div style="font-family:'Lexend',sans-serif;font-size:10px;color:var(--accent);font-weight:700;margin-bottom:4px;">${b.type} · ${b.time}</div><div style="font-family:'Nunito',sans-serif;font-size:12px;color:var(--text-main);">${b.text}</div></div>`).join('')||'<p style="color:var(--text-muted);font-family:Lexend,sans-serif;font-size:13px;">No bookmarks yet.</p>';return `<h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--text-main);margin-bottom:16px;">🔖 Saved Results</h2>${rows}`;}
+
+/* ── SHARE / EXPORT ── */
+function renderSharePanel(){const link=`https://careerstudio.ai/result/${btoa(state.userTypeName||'career')}`;return `<h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--text-main);margin-bottom:16px;">🔗 Share Your Results</h2><div style="background:var(--chat-bg);border:1px solid var(--border-clr);border-radius:10px;padding:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-main);margin-bottom:12px;word-break:break-all;">${link}</div><button onclick="navigator.clipboard.writeText('${link}');showToast('Link copied!','success');closeModal();" class="btn-primary">Copy Link</button><div style="display:flex;gap:10px;margin-top:10px;"><button onclick="window.open('https://wa.me/?text=${encodeURIComponent(link)}','_blank')" style="flex:1;padding:10px;background:#25d366;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-family:Nunito,sans-serif;">WhatsApp</button><button onclick="window.open('https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}','_blank')" style="flex:1;padding:10px;background:#0077b5;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-family:Nunito,sans-serif;">LinkedIn</button></div>`;}
+function shareResults(){openModal('share');}
+function exportPDF(){showToast('Preparing PDF...','info');setTimeout(()=>{window.print();showToast('PDF ready! Use Save as PDF.','success');},500);}
+
+/* ── DAILY TIPS ── */
+const TIPS=['Update your LinkedIn profile to attract 3x more recruiter views!','Practice coding 30 mins daily to sharpen problem-solving skills.','Network with 2 new professionals weekly to grow your opportunities.','Learn one new tool per month to stay relevant in your industry.','Tailor your resume to each job description for higher ATS scores.'];
+document.getElementById('tip-text').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+function renderTipsPanel(){return `<h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--text-main);margin-bottom:16px;">💡 Career Tips</h2>${TIPS.map(t=>`<div style="background:var(--chat-bg);border-radius:10px;padding:12px;margin-bottom:8px;border-left:4px solid var(--accent);"><div style="font-family:'Lexend',sans-serif;font-size:13px;color:var(--text-main);">💡 ${t}</div></div>`).join('')}`;}
+
+/* ── BADGES ── */
+const BADGES=[{id:'first_quiz',icon:'🎯',title:'First Quiz!',desc:'Completed your first career assessment.'},{id:'high_scorer',icon:'🏆',title:'High Scorer!',desc:'Scored 75% or above in the quiz.'},{id:'career_explorer',icon:'🚀',title:'Career Explorer',desc:'Explored career paths.'},{id:'bookmarker',icon:'🔖',title:'Super Saver',desc:'Bookmarked 5+ results.'}];
+let earnedBadges=JSON.parse(localStorage.getItem('cs_badges')||'[]');
+let quizCount=parseInt(localStorage.getItem('cs_quiz_count')||'0');
+function checkBadges(score,percent){quizCount++;localStorage.setItem('cs_quiz_count',quizCount);const toCheck=[];if(quizCount===1)toCheck.push('first_quiz');if(percent>=75)toCheck.push('high_scorer');toCheck.forEach(id=>{if(!earnedBadges.includes(id)){earnedBadges.push(id);localStorage.setItem('cs_badges',JSON.stringify(earnedBadges));const b=BADGES.find(x=>x.id===id);if(b)showBadge(b);}});}
+function showBadge(b){document.getElementById('badge-icon').textContent=b.icon;document.getElementById('badge-title').textContent=b.title;document.getElementById('badge-desc').textContent=b.desc;document.getElementById('badge-overlay').classList.add('show');}
+
+/* ── PROFILE ── */
+function openProfile(){if(!currentUser)return;document.getElementById('profile-name').textContent=currentUser.full_name||'User';document.getElementById('profile-email').textContent=currentUser.email||'';document.getElementById('profile-avatar').textContent=currentUser.full_name?currentUser.full_name[0].toUpperCase():'👤';const totalQ=(state.questions&&state.questions.length>0)?state.questions.length:0;const pct=totalQ>0?Math.round(state.score/totalQ*100):0;document.getElementById('profile-stats').innerHTML=`<div class="profile-stat"><div class="profile-stat-label">Career Type</div><div class="profile-stat-val">${state.userTypeName||'—'}</div></div><div class="profile-stat"><div class="profile-stat-label">Quiz Score</div><div class="profile-stat-val">${state.score}/${totalQ} (${pct}%)</div></div><div class="profile-stat"><div class="profile-stat-label">Bookmarks</div><div class="profile-stat-val">${bookmarks.length}</div></div><div class="profile-stat"><div class="profile-stat-label">Goals</div><div class="profile-stat-val">${goals.filter(g=>g.done).length}/${goals.length} done</div></div><div class="profile-stat"><div class="profile-stat-label">Badges Earned</div><div class="profile-stat-val">${earnedBadges.length} / ${BADGES.length}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${BADGES.map(b=>`<span style="font-size:22px;opacity:${earnedBadges.includes(b.id)?1:.25}" title="${b.title}">${b.icon}</span>`).join('')}</div>`;document.getElementById('profile-panel').classList.add('open');}
+function closeProfile(){document.getElementById('profile-panel').classList.remove('open');}
+
+/* ── SEARCH ── */
+function searchChat(q){document.querySelectorAll('.msg-row').forEach(m=>m.style.opacity=(!q.trim()||m.innerText.toLowerCase().includes(q.toLowerCase()))?'1':'.25');}
+
+/* ── FORGOT PASSWORD ── */
+let fpOTP=null;
+function handleForgot(){const email=document.getElementById('fp-email').value.trim(),otpRow=document.getElementById('fp-otp-row'),btn=document.getElementById('fp-btn');if(!fpOTP){if(!email){showToast('Enter your email first!','error');return;}fpOTP=Math.floor(100000+Math.random()*900000);console.log(`OTP for ${email}: ${fpOTP}`);otpRow.style.display='block';btn.textContent='Reset Password';showToast(`OTP generated (check browser console)!`,'info');}else{const entered=parseInt(document.getElementById('fp-otp').value),newPass=document.getElementById('fp-new').value;if(entered!==fpOTP){showToast('Wrong OTP!','error');return;}if(!newPass||newPass.length<6){showToast('Password must be 6+ chars','error');return;}fetch(`${API}/reset-password`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:newPass})}).then(()=>{showToast('Password reset! Please login.','success');fpOTP=null;showSection('login');}).catch(()=>{showToast('Reset done (demo mode).','success');showSection('login');});}}
+
+/* ── RATE LIMIT ── */
+let lastApiCall=0;
+async function rateLimitedFetch(url,opts={}){
+  const now=Date.now();const gap=now-lastApiCall;
+  if(gap<600)await new Promise(r=>setTimeout(r,600-gap));
+  lastApiCall=Date.now();
+  let res=await fetch(url,opts);
+  if(res.status===429){showToast('Server busy — retrying...','warning',2000);await new Promise(r=>setTimeout(r,2000));lastApiCall=Date.now();res=await fetch(url,opts);}
+  return res;
+}
+async function loadOptions(endpoint,context,idKey,nameKey){
+  try{
+    const res=await rateLimitedFetch(`${API}/${endpoint}`);
+    if(!res.ok){hideSkeleton();showToast(`Server error ${res.status}. Check API.`,'error');return;}
+    const raw=await res.json();
+    const data=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.data)?raw.data:[]);
+    if(!data.length){hideSkeleton();addBotMsg("⚠️ No options returned. Check your backend API.");return;}
+    hideSkeleton();createChips(data,idKey,nameKey,context);
+  }catch(e){console.error('loadOptions error:',e);hideSkeleton();showToast('Failed to load options. Is server running?','error');}
+}
+async function saveChat(sender,message){
+  if(!currentUser)return;
+  try {
+    // Change 'fetch' to 'rateLimitedFetch' to respect the throttler
+    await rateLimitedFetch(`${API}/chat/save`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:currentUser.user_id, sender, message})
+    });
+  } catch(e) {}
+}
+function addBotMsg(html){hideSkeleton();const div=document.createElement('div');div.className='msg-row bot-row';div.innerHTML=`<div class="msg-content"><div class="avatar">🤖</div><div>${html}</div></div>`;document.getElementById('chat-box').appendChild(div);scrollToBottom();saveChat('bot',html);}
+function addUserMsg(text){const div=document.createElement('div');div.className='msg-row user-row';div.innerHTML=`<div class="msg-content"><div class="avatar">👤</div><div>${text}</div></div>`;document.getElementById('chat-box').appendChild(div);scrollToBottom();saveChat('user',text);}
+function createChips(data,idKey,nameKey,context){
+  if(!Array.isArray(data)||!data.length){addBotMsg("⚠️ No options available from server.");return;}
+  const wrapper=document.createElement('div');wrapper.className="options-wrapper";
+  const container=document.createElement('div');container.className="options-container";
+  data.forEach(item=>{
+    const btn=document.createElement('button');btn.className='chip';
+    btn.innerText=item[nameKey]||item.name||String(item[idKey]||'?');
+    btn.onclick=()=>{
+      addUserMsg(btn.innerText);
+      container.querySelectorAll('.chip').forEach(c=>{c.disabled=true;c.style.cursor='default';if(c===btn){c.style.background='var(--accent)';c.style.color='white';}else c.style.opacity='0.5';});
+      handleBranching(context,item[idKey],btn.innerText);
+    };
+    container.appendChild(btn);
+  });
+  wrapper.appendChild(container);document.getElementById('chat-box').appendChild(wrapper);scrollToBottom();
+}
+
+/* ══ TABLE BUILDERS ══ */
+function uType(){return(state.userTypeName||'').toLowerCase();}
+function isStudent(){return uType().includes('student');}
+function isITEmp(){return uType().includes('it employee')||uType().includes('employee');}
+function isTrainer(){return uType().includes('trainer');}
+function isStartup(){return uType().includes('startup');}
+function isResearcher(){return uType().includes('researcher');}
+function isTechnician(){return uType().includes('technician');}
+function getTableCfg(){if(isStudent())return{cls:'htbl-student',wrap:'background:linear-gradient(135deg,#f0fdf4,#ecfeff);border:2px solid #a7f3d0',title:"font-family:'Syne',sans-serif;background:linear-gradient(90deg,#2ecc71,#03a9f4);-webkit-background-clip:text;-webkit-text-fill-color:transparent"};if(isITEmp())return{cls:'htbl-it',wrap:'background:#0d1117;border:1px solid #21262d',title:"font-family:'IBM Plex Mono',monospace;background:linear-gradient(90deg,#1976d2,#ff6d00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;text-transform:uppercase"};if(isResearcher())return{cls:'htbl-researcher',wrap:'background:linear-gradient(135deg,#fdf2f8,#eef2ff);border:2px solid #f8b4d9',title:"font-family:'DM Serif Display',serif;background:linear-gradient(90deg,#c2185b,#1565c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent"};if(isStartup())return{cls:'htbl-startup',wrap:'background:linear-gradient(135deg,#f8f9fa,#ffffff);border:2px solid #e8e8e8',title:"font-family:'Space Grotesk',sans-serif;color:#1a1a2e"};if(isTechnician())return{cls:'htbl-technician',wrap:'background:linear-gradient(135deg,#fffde7,#fce4ec);border:2px solid #ffd54f',title:"font-family:'Syne',sans-serif;background:linear-gradient(90deg,#f9a825,#e91e63);-webkit-background-clip:text;-webkit-text-fill-color:transparent"};if(isTrainer())return{cls:'htbl-academic',wrap:'background:linear-gradient(135deg,#0f172a,#1e3a5f);border:1px solid rgba(255,255,255,.1)',title:"font-family:'Lexend',sans-serif;color:white"};return{cls:'htbl-student',wrap:'background:linear-gradient(135deg,#f0fdf4,#ecfeff);border:2px solid #a7f3d0',title:"font-family:'Syne',sans-serif;color:#27ae60"};}
+function getBadgeStyle(cls){const m={'htbl-student':'background:linear-gradient(90deg,#2ecc71,#03a9f4);color:white','htbl-it':'background:#21262d;border:1px solid #30363d;color:#64b5f6','htbl-researcher':'background:linear-gradient(90deg,#c2185b,#1565c0);color:white','htbl-startup':'background:#1a1a2e;color:white','htbl-technician':'background:linear-gradient(90deg,#f9a825,#e91e63);color:white','htbl-academic':'background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9)'};return m[cls]||'background:#8e24aa;color:white';}
+function getNumColor(cls,i){const m={'htbl-student':i%2===0?'#27ae60':'#0288d1','htbl-it':i%2===0?'#1565c0':'#e65100','htbl-researcher':i%2===0?'#c2185b':'#1565c0','htbl-startup':i%2===0?'#333':'#1a1a2e','htbl-technician':i%2===0?'#f9a825':'#e91e63','htbl-academic':'rgba(255,255,255,.25)'};return m[cls]||'#8e24aa';}
+function buildTable(rows,cols,title,icon){const cfg=getTableCfg();const thead=`<tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;const tbody=rows.map((r,i)=>`<tr>${r.map((cell,ci)=>`<td>${ci===0?`<span class="row-num" style="background:${getNumColor(cfg.cls,i)};color:white;">${i+1}</span>${cell}`:cell||'—'}</td>`).join('')}</tr>`).join('');return `<div style="${cfg.wrap};border-radius:16px;padding:20px;margin-top:10px;overflow:hidden;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><span style="font-size:20px;">${icon}</span><span style="${cfg.title};font-size:15px;font-weight:800;">${title}</span><span style="margin-left:auto;${getBadgeStyle(cfg.cls)};font-size:10px;font-weight:700;padding:3px 12px;border-radius:20px;">${rows.length} items</span></div><div style="overflow-x:auto;border-radius:10px;overflow:hidden;"><table class="htbl ${cfg.cls}">${thead}${tbody}</table></div></div>`;}
+function buildOutlookTable(rows){const thead=`<tr><th>#</th><th>Future Role</th><th>Projected Salary</th><th>Top Locations</th></tr>`;const tbody=rows.map((r,i)=>`<tr><td><span class="row-num" style="background:#d97706;color:white;">${i+1}</span></td><td><b>⭐ ${r[0]}</b></td><td>${r[1]||'—'}</td><td>📍 ${r[2]||'—'}</td></tr>`).join('');return `<div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #d97706;border-radius:16px;padding:20px;margin-top:10px;overflow:hidden;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><span style="font-size:22px;">🔮</span><div><div style="font-family:'DM Serif Display',serif;font-size:17px;font-weight:700;color:#78350f;">Future Career Outlook</div><div style="font-family:'Lexend',sans-serif;font-size:10px;color:#d97706;letter-spacing:1px;text-transform:uppercase;margin-top:2px;">Projected 3–5 Year Growth</div></div></div><div style="overflow-x:auto;border-radius:10px;overflow:hidden;"><table class="htbl htbl-outlook">${thead}${tbody}</table></div></div>`;}
+function buildTop10Table(jobs,subRole){const demandColor={'Very High':'#dcfce7|#166534','High':'#fef3c7|#92400e','Medium':'#fce7f3|#9d174d','Low':'#f1f5f9|#475569'};const cfg=getTableCfg();const thead=`<tr><th>#</th><th>Job Title</th><th>Avg Salary</th><th>Demand</th><th>Key Skill</th></tr>`;const tbody=jobs.map((r,i)=>{const[bg,fg]=(demandColor[r.d]||'#f1f5f9|#333').split('|');return`<tr><td><span class="row-num" style="background:${getNumColor(cfg.cls,i)};color:white;">${i+1}</span></td><td><b>${r.t}</b></td><td>${r.s}</td><td><span class="demand-pill" style="background:${bg};color:${fg};">${r.d}</span></td><td>${r.k}</td></tr>`;}).join('');return`<div style="${cfg.wrap};border-radius:16px;padding:20px;margin-top:10px;overflow:hidden;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><span style="font-size:20px;">🔄</span><span style="${cfg.title};font-size:15px;font-weight:800;">Top 10 Conversion Jobs</span><em style="font-size:12px;color:#888;font-weight:400;margin-left:4px;">— ${subRole}</em></div><div style="overflow-x:auto;border-radius:10px;overflow:hidden;"><table class="htbl ${cfg.cls}">${thead}${tbody}</table></div></div>`;}
+
+/* ══ SNAKE ROADMAP ══ */
+function buildSnakeRoadmap(steps,title,trackColor,startColor,finishColor,bgColor,titleColor){const row1=steps.slice(0,3),row2=steps.slice(3,6);const nodeHtml=(s,idx,color)=>`<div style="flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:3;"><div style="background:${color};width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid white;box-shadow:0 4px 18px ${color}55;animation:snPop .4s ease ${idx*.1}s both;">${s.icon}</div><div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-align:center;color:${color};margin-top:6px;">${s.label}</div><div style="font-family:'Lexend',sans-serif;font-size:9px;color:#777;text-align:center;margin-top:2px;line-height:1.3;">${s.sub}</div></div>`;const badgeHtml=(label,color)=>`<div style="width:62px;height:62px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:1px;color:white;box-shadow:0 4px 16px ${color}77;flex-shrink:0;z-index:4;position:relative;">${label}</div>`;const topNodes=row1.map((s,i)=>nodeHtml(s,i,trackColor)).join('');const botNodes=row2.map((s,i)=>nodeHtml(s,3+i,trackColor)).join('');return`<style>@keyframes snPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}</style><div style="background:${bgColor};border-radius:20px;padding:28px 24px 24px;margin-top:12px;position:relative;overflow:hidden;border:2px solid ${trackColor}30;"><div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:${titleColor};text-align:center;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">${title}</div><div style="font-family:'Lexend',sans-serif;font-size:10px;color:${titleColor}88;text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:26px;">Your Career Journey Roadmap</div><div style="display:flex;align-items:center;position:relative;padding:0 8px;"><div style="position:absolute;top:28px;left:40px;right:40px;height:18px;background:linear-gradient(90deg,${trackColor}88,${trackColor}44);border-radius:9px;z-index:1;"></div>${badgeHtml('START',startColor)}<div style="flex:1;display:flex;justify-content:space-around;align-items:flex-start;padding-top:2px;position:relative;z-index:2;">${topNodes}</div></div><div style="display:flex;justify-content:flex-end;padding-right:8px;margin:-4px 0;position:relative;z-index:2;"><div style="width:52px;height:52px;border-radius:0 26px 26px 0;border-top:18px solid ${trackColor}55;border-right:18px solid ${trackColor}55;border-bottom:18px solid ${trackColor}55;border-left:none;background:transparent;"></div></div><div style="display:flex;align-items:center;position:relative;padding:0 8px;flex-direction:row-reverse;"><div style="position:absolute;top:28px;left:40px;right:40px;height:18px;background:linear-gradient(270deg,${trackColor}88,${trackColor}44);border-radius:9px;z-index:1;"></div>${badgeHtml('FINISH',finishColor)}<div style="flex:1;display:flex;justify-content:space-around;align-items:flex-start;padding-top:2px;position:relative;z-index:2;flex-direction:row-reverse;">${botNodes}</div></div><div style="display:flex;justify-content:center;gap:6px;margin-top:20px;flex-wrap:wrap;">${steps.map((s,i)=>`<span style="background:${trackColor}18;color:${trackColor};font-size:9px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid ${trackColor}30;font-family:'Lexend',sans-serif;">Step ${i+1}</span>`).join('')}</div></div>`;}
+
+function showJourneyVisual(flowType){try{const flow=(flowType||state.userTypeName||'').toLowerCase();if(flow.includes('student')){addBotMsg(buildSnakeRoadmap([{icon:'🎯',label:'Goal Set',sub:'Define your target'},{icon:'📚',label:'Learn',sub:'Courses & knowledge'},{icon:'🔧',label:'Practice',sub:'Hands-on projects'},{icon:'🏆',label:'Certify',sub:'Get certified'},{icon:'💼',label:'Job Ready',sub:'Portfolio built'},{icon:'🌟',label:'Dream Job',sub:state.selectedDomainName||'Top Company'}],'Student Career Journey','#2ecc71','#27ae60','#f9a825','#f0fdf4','#1a3a2a'));return;}if(flow.includes('it employee')||isITEmp()){addBotMsg(buildSnakeRoadmap([{icon:'🔍',label:'Skill Audit',sub:'Gap analysis'},{icon:'📡',label:'Tech Upgrade',sub:'New stack'},{icon:'🛠️',label:'Build',sub:'Real projects'},{icon:'☁️',label:'Deploy',sub:'Cloud & DevOps'},{icon:'🔐',label:'Security+',sub:'Advanced certs'},{icon:'🏅',label:'Tech Lead',sub:state.selectedDomainName||'Senior Dev'}],'IT Career Path','#1565c0','#1976d2','#e65100','#0d1117','#64b5f6'));return;}if(flow.includes('researcher')){addBotMsg(buildSnakeRoadmap([{icon:'📖',label:'Literature',sub:'Review & study'},{icon:'🔬',label:'Experiment',sub:'Methodology'},{icon:'📊',label:'Analyze',sub:'Data & insights'},{icon:'✍️',label:'Publish',sub:'Papers & journals'},{icon:'🏛️',label:'Present',sub:'Conferences'},{icon:'🎖️',label:'Expert',sub:state.researchTrackName||'Lead Researcher'}],'Researcher Career Ladder','#c2185b','#e91e8c','#1565c0','#fdf2f8','#c2185b'));return;}if(flow.includes('startup')){addBotMsg(buildSnakeRoadmap([{icon:'💡',label:'Ideation',sub:'Validate idea'},{icon:'🔨',label:'Build MVP',sub:'Core product'},{icon:'📣',label:'Launch',sub:'Go to market'},{icon:'📈',label:'Growth',sub:'Scale users'},{icon:'💰',label:'Funding',sub:'Investor rounds'},{icon:'🚀',label:'Scale',sub:state.startupRoleName||'Market Leader'}],'Startup Journey','#ff6b6b','#ff6b6b','#1a1a2e','#f8f9fa','#1a1a2e'));return;}if(flow.includes('academic')||flow.includes('trainer')){addBotMsg(buildSnakeRoadmap([{icon:'📝',label:'Curriculum',sub:'Design & develop'},{icon:'🎓',label:'Teaching',sub:'Deliver courses'},{icon:'🔭',label:'Research',sub:'Publications'},{icon:'🌐',label:'Network',sub:'Global connections'},{icon:'🏆',label:'Awards',sub:'Recognition'},{icon:'🏛️',label:'Leadership',sub:state.academicSubRole||'HOD / Dean'}],'Academic Career Orbit','#3498db','#3498db','#e74c3c','#0f172a','#ffffff'));return;}if(flow.includes('technician')){addBotMsg(buildSnakeRoadmap([{icon:'🔧',label:'Tools',sub:'Master equipment'},{icon:'📋',label:'Assess',sub:'Skills evaluation'},{icon:'🛠️',label:'Specialize',sub:'Advanced tech'},{icon:'📡',label:'Certify',sub:'Industry certs'},{icon:'🏭',label:'Senior',sub:'Team lead'},{icon:'⭐',label:'Expert',sub:state.selectedDomainName||'Tech Expert'}],'Technician Career Path','#f9a825','#f9a825','#e91e63','#fffde7','#2d2d2d'));return;}addBotMsg(buildSnakeRoadmap([{icon:'💡',label:'Skill',sub:'Identify skills'},{icon:'📚',label:'Knowledge',sub:'Domain study'},{icon:'🔧',label:'Build',sub:'Hands-on'},{icon:'🎓',label:'Course',sub:'Structured learning'},{icon:'🌱',label:'Grow',sub:'Apply & expand'},{icon:'🏆',label:'Goal',sub:'Career success'}],'Career Roadmap','#8e24aa','#8e24aa','#ffb300','white','#333'));}catch(e){console.error(e);}}
+
+/* ══ CORE FUNCTIONS ══ */
+function showSection(s){document.querySelectorAll('.view-panel').forEach(p=>p.style.display='none');if(s==='login')document.getElementById('login-form').style.display='block';else if(s==='register')document.getElementById('register-form').style.display='block';else if(s==='forgot')document.getElementById('sec-forgot').style.display='block';else{const t=document.getElementById('sec-'+s);if(t)t.style.display='block';}}
+async function register(){const full_name=document.getElementById('r-name').value,email=document.getElementById('r-email').value,password=document.getElementById('r-pass').value;if(!full_name||!email||!password){showToast('Please fill all fields!','error');return;}try{const res=await fetch(`${API}/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name,email,password})});if(res.ok){showToast('Registration successful! Please login.','success');showSection('login');}else{const d=await res.json();showToast(d.error||'Registration failed','error');}}catch(e){showToast('Error connecting to server.','error');}}
+//async function login(){const email=document.getElementById('l-email').value,password=document.getElementById('l-pass').value;if(!email||!password){showToast('Enter email and password.','error');return;}try{const res=await fetch(`${API}/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const data=await res.json();if(res.ok){currentUser=data.user;document.getElementById('auth-view').style.display='none';document.getElementById('main-ui').style.display='flex';startApp();showToast(`Welcome back, ${currentUser.full_name}! 👋`,'success');}else showToast(data.error||'Login failed','error');}catch(e){showToast('Error connecting to server.','error');}}
+async function login() {
+    const email = document.getElementById('l-email').value;
+    const password = document.getElementById('l-pass').value;
+
+    const res = await fetch(`${API}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+    });
+    
+    const data = await res.json();
+    if (res.ok) {
+        currentUser = data.user;
+
+        // THIS FIXES THE 404 AND INCREASES THE COUNT
+        fetch(`${API}/analytics/hit`, { method: 'POST' });
+
+        document.getElementById('auth-view').style.display = 'none';
+        document.getElementById('main-ui').style.display = 'flex';
+        startApp();
+    } else {
+        showToast(data.error, 'error');
+    }
+}
+function resetChat(){state={userTypeName:'',selectedDeptId:null,selectedDeptName:'',selectedDomainId:null,targetRoleId:null,score:0,questions:[],qIndex:0,nlpMode:false,nlpIndex:0,nlpScores:[],nlpPercent:0};document.getElementById('chat-box').innerHTML='';document.getElementById('user-input').value='';document.getElementById('user-input').placeholder='Type message here...';currentStep=0;startApp();}
+function startApp(){initStepProgress();addBotMsg(`Hello <b>${currentUser.full_name}</b>! 👋 I am your AI Career Assistant. Select your current level:`);loadOptions('usertypes','level','user_type_id','user_type');}
+
+
+function handleBranching(context,id,name){
+  if(context==='level'){state.userTypeName=name;advanceStep(1);showSkeleton();if(name==='Student'){addBotMsg("Select your <span class='hl'>Department</span>:");loadOptions('departments','dept','department_id','department_name');}else if(name==='Startup'){addBotMsg("Select your <span class='hl'>Startup Role</span>:");createChips([{id:'Startup Founder',n:'Startup Founder'},{id:'Product Manager',n:'Product Manager'},{id:'Business Development Executive',n:'Business Development Executive'},{id:'Innovation Consultant',n:'Innovation Consultant'},{id:'Growth Manager',n:'Growth Manager'}],'id','n','startup_role');}else if(name==='Researcher'){addBotMsg("Select your <span class='hl'>Research Track</span>:");loadOptions('researcher/tracks','researcher_track','track_name','track_name');}else if(name.includes('Trainer')){addBotMsg("Are you focusing on <span class='hl'>Industry</span> or <span class='hl'>Academic</span>?");createChips([{id:'Industry',n:'Industry'},{id:'Academic',n:'Academic'}],'id','n','trainer_type');}else if(name==='Technician'){loadOptions('departments','technician_dept','department_id','department_name');}else{addBotMsg("Select your <span class='hl'>Main Domain</span>:");loadOptions('domains','domain','domain_id','domain_name');}}
+  else if(context==='trainer_type'){if(name==='Academic')loadOptions('departments','dept','department_id','department_name');else loadOptions('domains','domain','domain_id','domain_name');}
+  else if(context==='dept'||context==='technician_dept'){state.selectedDeptId=id;state.selectedDeptName=name;advanceStep(2);const nonCSEKeywords=['ece','eee','mech','civil','electrical'];if(nonCSEKeywords.some(k=>name.toLowerCase().includes(k)))state.isNonCSE=true;if(state.userTypeName.includes('Trainer')){const ACAD_SUBROLES=['Assistant Professor','Associate Professor','HOD / Dean','Research Scientist','Corporate Trainer','EdTech Instructor'].map(r=>({id:r,n:r}));addBotMsg(`Department: <b>${name}</b>. Choose your <span class='hl'>specific academic role</span>:`);createChips(ACAD_SUBROLES,'id','n','academic_subrole');}else if(context==='dept'){addBotMsg("What is your goal?");createChips([{id:'Job',n:'Job'},{id:'Higher Study',n:'Higher Study'}],'id','n','student_choice');}else loadOptions('domains','domain','domain_id','domain_name');}
+  else if(context==='student_choice'){if(name==='Higher Study'){addBotMsg(`Select <span class="hl">Target Degree</span>:`);loadOptions('degrees','degree','degree_id','degree_name');}else loadOptions('domains','domain','domain_id','domain_name');}
+  else if(context==='researcher_track'){state.researchTrackName=name;const TRACK_SUBROLES={'Data Research Analyst':['Data Analyst','Business Intelligence Dev','Data Engineer','Research Analyst','ML Data Specialist'],'AI Research Engineer':['ML Engineer','NLP Engineer','Computer Vision Engineer','Deep Learning Researcher','AI Research Scientist'],'Academic Researcher':['Assistant Professor','Research Fellow','Postdoctoral Researcher','Senior Research Scientist','Research Consultant'],'Research Data Scientist':['Data Scientist','ML Researcher','Statistical Analyst','NLP Data Scientist','Applied Scientist'],'Innovation Research Analyst':['Innovation Manager','R&D Analyst','Product Innovation Lead','Technology Scouting Analyst','Corporate Strategist']};const subRoles=(TRACK_SUBROLES[name]||['Research Analyst','Data Scientist','ML Engineer','Research Scientist','Innovation Lead']).map(r=>({id:r,n:r}));addBotMsg(`You selected <b>${name}</b>. Choose your <span class='hl'>specific current role</span>:`);createChips(subRoles,'id','n','researcher_subrole');}
+  else if(context==='researcher_subrole'){state.researchSubRole=name;fetchResearcherAnalysis(state.researchTrackName,name);}
+  else if(context==='startup_role'){state.startupRoleName=name;const STARTUP_SUBROLES={'Startup Founder':['Tech Founder','Solo Founder','Co-Founder/CEO','Social Entrepreneur','Serial Entrepreneur'],'Product Manager':['Associate PM','Senior PM','Technical PM','Growth PM','Platform PM'],'Business Development Executive':['BD Associate','Sales Manager','Partnership Manager','Enterprise Sales Lead','Channel Manager'],'Innovation Consultant':['Strategy Consultant','Digital Transformation Lead','R&D Consultant','Design Thinking Lead','Change Manager'],'Growth Manager':['Growth Hacker','Marketing Analyst','User Acquisition Lead','Revenue Operations Manager','Retention Manager']};const subRoles=(STARTUP_SUBROLES[name]||['Founder','Manager','Lead','Executive','Consultant']).map(r=>({id:r,n:r}));addBotMsg(`You selected <b>${name}</b>. Choose your <span class='hl'>specific role</span>:`);createChips(subRoles,'id','n','startup_subrole');}
+  else if(context==='startup_subrole'){state.startupSubRole=name;fetchStartupAnalysis(state.startupRoleName,name);}
+  else if(context==='domain'){advanceStep(2);state.selectedDomainId=id;state.selectedDomainName=name;const hardDomains=['cloud computing','cybersecurity','networking','database','testing'];if(state.userTypeName==='Student'&&state.isNonCSE&&hardDomains.some(d=>name.toLowerCase().includes(d)))showHardDomainWarning();else{addBotMsg(`Select specific <span class='hl'>Role</span> in <b>${name}</b>:`);loadOptions(`roles/${id}`,'role','role_id','role_name');}}
+  else if(context==='suggested_domain'){fetch(`${API}/domains`).then(r=>r.json()).then(domains=>{const d=domains.find(x=>x.domain_name===name);if(d){state.selectedDomainId=d.domain_id;state.selectedDomainName=name;addBotMsg(`Select Role in ${name}:`);loadOptions(`roles/${d.domain_id}`,'role','role_id','role_name');}});}
+  else if(context==='role'){state.currentRoleId=id;state.targetRoleId=id;advanceStep(3);const dept=state.selectedDeptName?state.selectedDeptName.toLowerCase():'';const noQuizDepts=['ece','eee','mech'];if(state.userTypeName==='Student'&&noQuizDepts.some(d=>dept.includes(d))){addBotMsg(`✅ <b>Recommendation for ${state.selectedDeptName}:</b> Skipping assessment.`);fetchRoadmap();}else if(state.userTypeName.includes('Trainer'))fetchRoadmap();else startQuiz(id);}
+  else if(context==='lateral_role'||context==='target_role'){state.targetRoleId=id;fetchRoadmap();}
+  else if(context==='target_domain'){state.selectedDomainId=id;state.selectedDomainName=name;addBotMsg(`✅ Target Domain: <b>${name}</b><br>Now select the specific <span class='hl'>Target Role</span> you want to advance to:`);showSkeleton();loadOptions(`roles/${id}`,'target_role','role_id','role_name');}
+  else if(context==='academic_subrole'){state.academicSubRole=name;fetchAcademicTrainerData(state.selectedDeptName,name);}
+  else if(context==='degree')fetchStudyPath(id,name);
+  else if(context==='quiz_ans'){stopQuizTimer();processAnswer(name);}
+  else if(context==='post_quiz_domain'){state.targetRoleId=id;state.selectedDomainName=name;fetchSkillGapReport(name);}
+  else if(context==='confirm_nlp_start'){
+    if(name.includes('Yes')) startNLPEvaluation();
+    else { addBotMsg("Skipping subjective evaluation. Proceeding to results..."); setTimeout(()=>{addBotMsg("Would you like to proceed to your career roadmap?");createChips([{id:'yes',n:'✅ Yes, Show Roadmap'},{id:'no',n:'🔄 Restart'}],'id','n','confirm_assessment');},600); }
+  }
+  else if(context==='confirm_assessment'){if(name.includes('Yes')||name==='Yes'){addBotMsg("Thanks! Let's continue.");setTimeout(renderQuizResults,800);}else{addBotMsg("Thank you. Restarting...");setTimeout(resetChat,1500);}}
+  /* ── TOP 10 confirm handlers (first step for each flow) ── */
+  else if(context==='stup_confirm_top10'){
+    if(name.includes('Yes')&&state.startupTop10HTML)addBotMsg(state.startupTop10HTML);
+    setTimeout(()=>{addBotMsg(`🎯 Would you like to view <b>Role Focus & Core Skills</b> for ${state.startupRoleName}?`);createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','stup_confirm_focus');},600);
+  }
+  else if(context==='rsr_confirm_top10'){
+    if(name.includes('Yes')&&state.researchTop10HTML)addBotMsg(state.researchTop10HTML);
+    setTimeout(()=>{addBotMsg("📈 Would you like to view your <b>Research Career Progression</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','rsr_confirm_prog');},600);
+  }
+  else if(context==='acad_confirm_top10'){
+    if(name.includes('Yes')&&state.academicTop10HTML)addBotMsg(state.academicTop10HTML);
+    setTimeout(()=>{addBotMsg("🎓 Would you like to view <b>Academic Research & Progression</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','acad_confirm_rec');},600);
+  }
+  /* ── TRAINER / ACADEMIC confirm handlers ── */
+  else if(context==='acad_confirm_rec'){
+    if(name.includes('Yes')&&state.academicRecHTML)addBotMsg(state.academicRecHTML);
+    setTimeout(()=>{addBotMsg("🏢 Would you like to view <b>Professor → Industry Transition</b> roles?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','acad_confirm_trans');},600);
+  }
+  else if(context==='acad_confirm_trans'){
+    if(name.includes('Yes')&&state.academicTransHTML)addBotMsg(state.academicTransHTML);
+    setTimeout(()=>{addBotMsg("🌍 Would you like to see <b>Global Career Trends</b> for your domain?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','acad_confirm_trend');},600);
+  }
+  else if(context==='acad_confirm_trend'){
+    if(name.includes('Yes')&&state.academicTrendHTML)addBotMsg(state.academicTrendHTML);
+    showFinalAccuracy('academic');
+  }
+  /* ── RESEARCHER confirm handlers ── */
+  else if(context==='rsr_confirm_prog'){
+    if(name.includes('Yes')&&state.researchProgHTML)addBotMsg(state.researchProgHTML);
+    setTimeout(()=>{addBotMsg("📚 Would you like to see <b>Research Skills & Recommended Courses</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','rsr_confirm_skills');},600);
+  }
+  else if(context==='rsr_confirm_skills'){
+    if(name.includes('Yes')&&state.researchSkillsHTML)addBotMsg(state.researchSkillsHTML);
+    showFinalAccuracy('researcher');
+  }
+  /* ── STARTUP confirm handlers ── */
+  else if(context==='stup_confirm_focus'){
+    if(name.includes('Yes')&&state.startupFocusHTML)addBotMsg(state.startupFocusHTML);
+    setTimeout(()=>{addBotMsg("🛠️ Would you like to see <b>Startup Skill Gaps & Recommended Tools</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','stup_confirm_tools');},600);
+  }
+  else if(context==='stup_confirm_tools'){
+    if(name.includes('Yes')&&state.startupAnalysisHTML)addBotMsg(state.startupAnalysisHTML);
+    showFinalAccuracy('startup');
+  }
+  /* ── STUDENT / IT EMPLOYEE / ALL — roadmap confirm handlers ── */
+  else if(context==='confirm_courses'){
+    if(name.includes('Yes')&&state.coursesHTML)addBotMsg(state.coursesHTML);
+    setTimeout(()=>{addBotMsg("🎯 Would you like to see <b>Job Opportunities</b> for your target role?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','confirm_job_market');},600);
+  }
+  else if(context==='confirm_job_market'){
+    if(name.includes('Yes')&&state.jobsHTML)addBotMsg(state.jobsHTML);
+    if(state.outlookHTML){
+      setTimeout(()=>{addBotMsg("🔮 Would you like to see your <b>Future Career Outlook</b> (3–5 years)?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','confirm_outlook');},600);
+    } else {
+      showFinalAccuracy(state.userTypeName.toLowerCase().includes('student')?'student':'it employee');
+    }
+  }
+  else if(context==='confirm_outlook'){
+    if(name.includes('Yes')&&state.outlookHTML)addBotMsg(state.outlookHTML);
+    showFinalAccuracy(state.userTypeName.toLowerCase().includes('student')?'student':'it employee');
+  }
+  else if(context==='viz_choice'){if(name==='Yes')renderVisualization();else askMarketCheck();}
+  else if(context==='market_choice'){if(name==='Yes')fetchJobMarket();else addBotMsg("Selection complete. Type 'restart' to start over.");}
+  /* ── STUDY SECTION CONFIRM HANDLERS ── */
+  else if(context==='study_admission'){
+    if(name.includes('Yes'))addBotMsg(state.studyAdmissionHTML);
+    setTimeout(()=>{addBotMsg("🚀 Would you like to see <b>Career Outcomes</b> after "+state.studyDegName+"?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_outcomes');},600);
+  }
+  else if(context==='study_outcomes'){
+    if(name.includes('Yes')&&state.studyOutcomesHTML)addBotMsg(state.studyOutcomesHTML);
+    setTimeout(()=>{addBotMsg("📚 Would you like to see the <b>Exam Preparation Strategy</b> (GATE / GRE / TANCET)?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_exam');},600);
+  }
+  else if(context==='study_exam'){
+    if(name.includes('Yes'))addBotMsg(state.studyExamHTML);
+    setTimeout(()=>{addBotMsg("🗓️ Would you like to see the <b>6-Month Study Roadmap</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_plan');},600);
+  }
+  else if(context==='study_plan'){
+    if(name.includes('Yes'))addBotMsg(state.studyPlanHTML);
+    setTimeout(()=>{addBotMsg("🌐 Would you like to see <b>Free Study Resources</b> (NPTEL, GeeksforGeeks, MIT OCW…)?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_resources');},600);
+  }
+  else if(context==='study_resources'){
+    if(name.includes('Yes'))addBotMsg(state.studyResourcesHTML);
+    setTimeout(()=>{addBotMsg("🎓 Would you like to see available <b>Scholarships & Funding</b> options?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_scholar');},600);
+  }
+  else if(context==='study_scholar'){
+    if(name.includes('Yes'))addBotMsg(state.studyScholarHTML);
+    setTimeout(()=>{addBotMsg("🏛️ Would you like tips on <b>How to Choose the Right College</b>?");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_college');},600);
+  }
+  else if(context === 'role' || context === 'lateral_role' || context === 'target_role'){
+    state.targetRoleId = id;
+    const selectedRoleName = name; 
+    
+    // 1. Trigger the Real-Time Market Demand Analysis
+    addBotMsg(`📊 <b>2026 Real-Time Demand Analysis</b> for <b>${selectedRoleName}</b>...`);
+    fetchRealTimeMarketTable(selectedRoleName);
+
+    // 2. Logic to determine if user goes to Quiz or Roadmap
+    advanceStep(3);
+    const dept = state.selectedDeptName ? state.selectedDeptName.toLowerCase() : '';
+    const noQuizDepts = ['ece', 'eee', 'mech'];
+
+    if(state.userTypeName === 'Student') {
+        if (noQuizDepts.some(d => dept.includes(d))) {
+            addBotMsg(`✅ <b>Recommendation for ${state.selectedDeptName}:</b> Skipping assessment based on domain.`);
+            setTimeout(() => fetchRoadmap(), 1500);
+        } else {
+            // Delay starting the quiz so the user has time to see the Market Table
+            setTimeout(() => startQuiz(id), 1800); 
+        }
+    } else {
+        setTimeout(() => fetchRoadmap(), 1500);
+    }
+  }
+  else if(context === 'study_college'){
+    if(name.includes('Yes')) addBotMsg(state.studyCollegeHTML);
+    setTimeout(() => {
+      addBotMsg(`<div style="background:linear-gradient(135deg,#f3e5f5,#fce4ec);padding:16px 20px;border-radius:14px;border-left:5px solid #8e24aa;">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#7b1fa2;margin-bottom:10px;">🎉 Analysis Complete!</div>
+        <div style="font-family:'Lexend',sans-serif;font-size:12px;color:#555;">All the best for your <b>${state.studyDegName}</b> journey! 🚀</div>
+      </div>`);
+      setTimeout(showFeedbackSection, 1000); // Trigger Feedback
+    }, 800);
+}
+}
+
+function showHardDomainWarning(){addBotMsg(`<div style="background:#fff3e0;border-left:4px solid #ff9800;padding:12px 16px;border-radius:8px;">⚠️ <b>Warning:</b> This domain requires deep CS fundamentals.</div><p>✅ <b>Suggested Trending Fields:</b></p>`);createChips([{id:'ai',n:'Artificial Intelligence'},{id:'ds',n:'Data Science'},{id:'dev',n:'Development'}],'id','n','suggested_domain');}
+
+/* ══ QUIZ ══ */
+async function startQuiz(id){
+  try{
+    const res=await rateLimitedFetch(`${API}/questions/${id}`);
+    state.questions=await res.json();
+    if(!state.questions||state.questions.length===0){fetchRoadmap();return;}
+    state.qIndex=0; state.score=0;
+    state.maxQuestions=state.questions.length;
+    state.askedQuestions=[]; state.currentDifficulty='medium';
+    advanceStep(4);
+    addBotMsg(`<b>Starting Adaptive Quiz:</b> Answer <b>${state.maxQuestions}</b> questions.<br><small style="color:var(--text-muted);">📌 Q1–${Math.min(14,state.maxQuestions)}: Current domain • Q${Math.min(15,state.maxQuestions)}–${state.maxQuestions}: Advanced challenge</small>`);
+    askQuestion();
+  }catch(e){fetchRoadmap();}
+}
+
+function askQuestion(){
+  stopQuizTimer();
+  if(state.qIndex>=state.maxQuestions){showQuizResults();return;}
+  const remaining=state.questions.filter(q=>!state.askedQuestions.includes(q.question));
+  if(remaining.length===0){showQuizResults();return;}
+  const getQsByDiff=(diff)=>remaining.filter(q=>q.difficulty_level&&q.difficulty_level.toLowerCase().includes(diff));
+  let pool=getQsByDiff(state.currentDifficulty);
+  if(pool.length===0){if(state.currentDifficulty==='easy'){pool=getQsByDiff('medium');if(!pool.length)pool=getQsByDiff('hard');}else if(state.currentDifficulty==='hard'){pool=getQsByDiff('medium');if(!pool.length)pool=getQsByDiff('easy');}else{pool=getQsByDiff('easy');if(!pool.length)pool=getQsByDiff('hard');}}
+  if(pool.length===0)pool=remaining;
+  const q=pool[0]; state.currentQuestion=q; state.askedQuestions.push(q.question);
+  if(q.difficulty_level){const dt=q.difficulty_level.toLowerCase();if(dt.includes('easy')||dt.includes('level 1'))state.currentDifficulty='easy';else if(dt.includes('hard')||dt.includes('level 3'))state.currentDifficulty='hard';else state.currentDifficulty='medium';}
+  const badgeClass=state.currentDifficulty==='easy'?'badge-easy':state.currentDifficulty==='hard'?'badge-hard':'badge-medium';
+  const phase=state.qIndex<14
+    ?`<span style="font-family:'Lexend',sans-serif;font-size:10px;background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:10px;margin-left:6px;">📚 Current Domain</span>`
+    :`<span style="font-family:'Lexend',sans-serif;font-size:10px;background:#fff3e0;color:#e65100;padding:2px 8px;border-radius:10px;margin-left:6px;">🎯 Advanced</span>`;
+
+  /* Render question message — timer span uses CLASS (not id) so each question gets its own element */
+  addBotMsg(`<b>Q${state.qIndex+1}/${state.maxQuestions}:</b> ${q.question} <span class="${badgeClass}">${q.difficulty_level||'Medium'}</span>${phase} <span class="quiz-timer-span" style="font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);margin-left:8px;display:inline-block;min-width:48px;">⏱ 30s</span>`);
+
+  /* Render answer chips */
+  createChips([q.option_a,q.option_b,q.option_c,q.option_d].filter(o=>o!==null).map(o=>({id:o,text:o})),'id','text','quiz_ans');
+
+  /* Wait 100ms for DOM to paint the new .quiz-timer-span, then start countdown */
+  setTimeout(startQuizTimer, 100);
+}
+
+function processAnswer(ans){const q=state.currentQuestion;if(ans===q.correct_answer){state.score++;addBotMsg(`✅ <b>Correct!</b>`);if(state.currentDifficulty==='easy')state.currentDifficulty='medium';else if(state.currentDifficulty==='medium')state.currentDifficulty='hard';}else{addBotMsg(`❌ <b>Incorrect.</b><br>The correct answer was: <b>${q.correct_answer}</b><br><small style="color:var(--text-muted);">📖 Keep practicing this topic!</small>`);if(state.currentDifficulty==='hard')state.currentDifficulty='medium';else if(state.currentDifficulty==='medium')state.currentDifficulty='easy';}state.qIndex++;setTimeout(askQuestion,1500);}
+function showQuizResults(){
+  stopQuizTimer();
+  addBotMsg(`✅ <b>MCQ Round Complete!</b> You answered <b>${state.score}/${state.maxQuestions}</b> correctly.<br><br>
+  🧠 <b>Phase 2: Subjective Skill Evaluation</b><br>
+  <small style="color:var(--text-muted);">I will now ask you <b>3 open-ended scenario questions</b> to evaluate your real-world thinking, problem-solving depth, and communication skills using NLP analysis.</small>`);
+  setTimeout(()=>{
+    addBotMsg("Would you like to proceed to the <b>Subjective Evaluation</b>?");
+    createChips([{id:'yes',n:'✅ Yes, Evaluate Me'},{id:'no',n:'⏭️ Skip to Results'}],'id','n','confirm_nlp_start');
+  },800);
+}
+
+/* ══ NLP SUBJECTIVE EVALUATION — DOMAIN SPECIFIC ══ */
+
+/* Domain-specific NLP question banks */
+const NLP_DOMAIN_QUESTIONS = {
+
+  /* ── ARTIFICIAL INTELLIGENCE ── */
+  'artificial intelligence': [
+    { level:'Basic', icon:'🤖',
+      q:"What is AI? Give one real-life example of AI that you use or see every day.",
+      example_good:"AI means Artificial Intelligence — computers learn from data to make decisions. Example: Google Maps predicts traffic and suggests the fastest route. Spotify recommends songs based on my listening history.",
+      keywords:{high:['machine learning','data','predict','recommend','suggest','recognize','automate','learn','decision','chatbot','voice','image','detect','example']},
+      hints:["💡 AI = machines that learn from data. Think: what on your phone uses AI?","Try to name ONE real example — like Google Maps, YouTube, Spotify","Keywords to use: predict, recommend, recognize, learn from data","A good answer names the tool AND explains what it does automatically","Example: Google Translate uses AI to understand and convert language automatically"],
+      correctAnswer:"AI (Artificial Intelligence) means computers learning from data to make smart decisions. Example: Google Maps uses AI to predict traffic. Spotify uses AI to recommend songs based on your listening history."
+    },
+    { level:'Medium', icon:'⚡',
+      q:"You built a model that predicts spam emails. It works in testing but marks real emails as spam too. What might be wrong and how would you check?",
+      example_good:"The model might be overfitting — it memorized training data but cannot handle new emails. I would check if training data is balanced with equal spam and real examples. I would also lower the spam detection threshold to reduce false positives.",
+      keywords:{high:['training data','overfitting','false positive','pattern','retrain','test','bias','threshold','feature','balance','validate','precision','recall','imbalanced']},
+      hints:["💡 Marking real emails as spam = false positive error","Check: is training data balanced — equal spam and real emails?","Keyword: Overfitting — model memorized training, fails on new data","Lower the spam detection threshold to reduce false positives","Good answer: training data balance + overfitting check + threshold adjustment"],
+      correctAnswer:"The model may be overfitting or have imbalanced training data. I would check training data balance, validate on unseen data, and adjust the confidence threshold to reduce false positives."
+    },
+    { level:'Advanced', icon:'🔐',
+      q:"Your company uses an AI tool to shortlist job applications. You notice it keeps rejecting people from a certain city. What is the problem and what should you do?",
+      example_good:"This is AI bias — the model learned an unfair pattern from historical data. I would pause the tool immediately, audit the training data for city-based patterns, remove that feature, and retrain with fair diverse data. I would also notify stakeholders.",
+      keywords:{high:['bias','unfair','training data','retrain','audit','remove','feature','fairness','discriminate','ethics','diverse','pause','notify','accountable','historical']},
+      hints:["💡 This is called AI bias — learned unfair patterns from old data","First: pause the tool immediately so it stops rejecting people","Check which data feature causes the pattern — here it is the city","Keywords: bias audit, remove biased feature, retrain with fair data","Good answer: Pause → Audit → Remove feature → Retrain → Notify stakeholders"],
+      correctAnswer:"This is AI bias from biased historical training data. I would pause the tool, audit for city-based bias, remove that feature, retrain with diverse data, and disclose findings to stakeholders."
+    }
+  ],
+
+  /* ── DATA SCIENCE ── */
+  'data science': [
+    { level:'Basic', icon:'📊',
+      q:"What is data analysis? Give one real example of how a company might use data to make a better decision.",
+      example_good:"Data analysis means studying numbers to find patterns and make better decisions. Example: Amazon analyzes purchase history to recommend products. A hospital can analyze patient records to predict who needs urgent care.",
+      keywords:{high:['pattern','decision','insight','trend','analyze','report','visualize','chart','compare','customer','sales','predict','behavior','improve','business']},
+      hints:["💡 Data analysis = finding useful patterns in numbers to help make decisions","Think of a real business: Amazon, Zomato, Netflix — how do they use data?","Keywords: pattern, trend, decision, predict, customer behavior","A good answer names a real company and explains what the data helps decide","Example: Zomato analyzes orders to predict which restaurants will be busy"],
+      correctAnswer:"Data analysis means studying data to find patterns and make better decisions. Example: Amazon analyzes purchase history to recommend products. A hospital analyzes patient data to predict who needs urgent care."
+    },
+    { level:'Medium', icon:'⚡',
+      q:"You have exam scores for 500 students. Some scored 0 and some scored 200 out of 100. What problems do you see and how do you handle them?",
+      example_good:"Score 0 = likely missing data — the student was absent. Score 200 = impossible, it is an error. I would fill 0 with the median score of other students. I would remove or correct scores above 100 as outliers. This is called data cleaning.",
+      keywords:{high:['missing','outlier','clean','error','null','replace','average','median','remove','validate','impute','wrong','corrupt','handle','preprocess']},
+      hints:["💡 Score = 0 could be missing data. Score = 200 is impossible — it is an outlier","Missing data can be filled using the average or median of other scores","Outliers (200 out of 100) should be removed or corrected","Keywords: missing values, outlier detection, data cleaning, imputation","Good answer: Identify problem → Handle missing (fill average) → Remove outliers"],
+      correctAnswer:"Score 0 = missing data (fill with median). Score 200 = data entry error/outlier (remove). This is called data cleaning — handling missing values and outliers before analysis."
+    },
+    { level:'Advanced', icon:'🔐',
+      q:"Your data pipeline takes 8 hours to run every day and the business team complains it is too slow. What steps would you take to find and fix the bottleneck?",
+      example_good:"I would add timing logs to find which step is slowest. If the database query is slow I would add an index. If too much data is processed at once I would switch to incremental processing — only process new records each run. I might also use parallel processing with Spark.",
+      keywords:{high:['bottleneck','log','index','parallel','incremental','optimize','query','cache','profiling','spark','partition','slow','step','monitor','airflow']},
+      hints:["💡 First step: find WHERE the delay is — which exact step is slowest?","Add timing logs to measure each stage of the pipeline","Keyword: Incremental processing — only process new/changed data each run","Slow SQL queries can be fixed with database indexing","Good answer: Profile → Find bottleneck → Incremental load → Parallel processing"],
+      correctAnswer:"Step 1: Add timing logs to find the bottleneck. Step 2: Switch to incremental processing (only new records). Step 3: Add database indexes. Step 4: Use parallel processing (Spark/Dask). Step 5: Cache intermediate results."
+    }
+  ],
+
+  /* ── WEB DEVELOPMENT ── */
+  'web development': [
+    { level:'Basic', icon:'🌐',
+      q:"What is the difference between HTML, CSS, and JavaScript? Give one example of what each one does on a webpage.",
+      example_good:"HTML creates structure — headings, buttons, paragraphs. CSS makes it look nice with colors, fonts, spacing. JavaScript makes it interactive — when you click a button and a popup appears, that is JavaScript.",
+      keywords:{high:['structure','content','style','color','font','interactive','click','button','event','layout','tag','element','selector','function','dom']},
+      hints:["💡 Think: HTML = walls, CSS = paint, JavaScript = doors/electricity","HTML: headings, paragraphs, images — the content itself","CSS: colors, fonts, spacing, animations — how it looks","JavaScript: button clicks, form validation, popups — what it does","Good answer gives one real example for each"],
+      correctAnswer:"HTML creates the structure (headings, buttons). CSS adds visual style (colors, fonts). JavaScript adds interactivity (button clicks, form validation). Example: HTML makes the login form, CSS styles it, JavaScript checks if the password is correct."
+    },
+    { level:'Medium', icon:'⚡',
+      q:"A user reports your website takes 10 seconds to load on mobile. What are 3 things you would check first to make it faster?",
+      example_good:"First I would check image sizes — unoptimized images are the biggest cause of slow pages. Second I would check how much JavaScript is loading at once — large bundles slow loading. Third I would check if browser caching is set up so repeat visitors load faster. I would use Google Lighthouse to find the exact issue.",
+      keywords:{high:['image','compress','cache','javascript','bundle','cdn','lazy','minify','network','request','size','optimize','gzip','lighthouse','render']},
+      hints:["💡 Most slow websites: large images, too much JavaScript, no caching","Check image sizes first — unoptimized images are #1 cause of slow pages","Keyword: CDN — serves files from a server near the user","Lazy loading: images only load when they scroll into view","Good answer: image compression + JavaScript optimization + browser caching"],
+      correctAnswer:"1) Compress images (use WebP format). 2) Enable browser caching for repeat visitors. 3) Use a CDN to serve files from nearby servers. Also: enable gzip compression, minify CSS/JS, and add lazy loading for images."
+    },
+    { level:'Advanced', icon:'🔐',
+      q:"A user says they can see other users' private messages on your chat app. What type of security problem is this and what do you fix first?",
+      example_good:"This is an authorization bug — the app is not checking if the user has permission to see those messages. I would find the API endpoint that returns messages and add a check: does the logged-in user's ID match the message owner? Every request should be verified server-side.",
+      keywords:{high:['authorization','authentication','permission','access control','user id','session','token','jwt','validate','endpoint','check','fix','patch','leak','secure']},
+      hints:["💡 This is Authorization problem — app not checking WHO can see WHAT","Every API must verify: is this user allowed to access this data?","Keywords: access control, user ID validation, authorization check","Fix: add server-side checks — users can only fetch their OWN messages","Good answer: Identify endpoint → Add user ID check → Test → Audit other endpoints"],
+      correctAnswer:"This is broken access control (authorization bug). Fix: 1) Find the API endpoint leaking messages. 2) Add server-side user ID validation — verify requesting user owns that data. 3) Audit all other endpoints for similar issues. 4) Add automated security tests."
+    }
+  ],
+
+  /* ── CYBERSECURITY ── */
+  'cybersecurity': [
+    { level:'Basic', icon:'🛡️',
+      q:"What is a strong password and why does it matter? Give one example of a weak password and explain why it is weak.",
+      example_good:"A strong password is long, uses uppercase, lowercase, numbers, and symbols, and is not a common word. A weak password is '123456' — it is the most commonly used password and is cracked in seconds. Another weak one is 'john1990' — it uses a real name and birth year that attackers can find on social media.",
+      keywords:{high:['length','uppercase','lowercase','number','symbol','common','guess','brute force','dictionary','unique','personal','name','birthday','complex','crack']},
+      hints:["💡 A strong password is long, random, and not based on personal info","Why weak? Attackers try common passwords first — '123456' is #1 most used","Personal info like name/birthday makes passwords easy to guess","Keywords: length, complexity, brute force attack, dictionary attack","Good answer: defines strong + gives specific weak example + explains WHY it is weak"],
+      correctAnswer:"Strong password: 12+ characters, uppercase, lowercase, numbers, symbols, no personal info. Weak example: '123456' — most common password, cracked in seconds. Another weak one: 'john1990' — uses real name + birth year attackers can find on social media."
+    },
+    { level:'Medium', icon:'⚡',
+      q:"You get an email from your bank saying your account is locked and asking you to click a link and enter your password. How do you check if it is real or fake?",
+      example_good:"This looks like a phishing email. I would not click the link. I would check the sender's email address — fake emails use wrong domains like 'bank-secure.com' instead of 'bank.com'. I would go directly to the bank website by typing the URL myself and check my account there.",
+      keywords:{high:['phishing','fake','sender','domain','url','link','verify','official','hover','suspicious','scam','spoofed','ssl','https','certificate']},
+      hints:["💡 This is a Phishing email — designed to steal your password","Check the sender's email domain: does it match the real bank domain?","Hover over links before clicking — the real URL shows at bottom of browser","Real banks NEVER ask for passwords by email","Good answer: identifies phishing + explains how to verify sender + does NOT click"],
+      correctAnswer:"This is a phishing attack. Verify: 1) Check sender email — fake ones use wrong domains. 2) Hover over the link to see the real URL. 3) Go directly to the bank website by typing it manually. 4) Call the bank's official number. Never enter passwords from email links."
+    },
+    { level:'Advanced', icon:'🔐',
+      q:"Your company's server was hacked and customer data was stolen. You discover the breach at 9am. What are the first 3 steps you take in the next one hour?",
+      example_good:"First I would isolate the affected server immediately to stop the attack from spreading. Second I would preserve all logs and evidence before they are overwritten — these are needed to understand how it happened. Third I would notify management and the legal team because data breaches may require legal reporting.",
+      keywords:{high:['isolate','contain','notify','log','evidence','preserve','patch','incident response','assess','damage','block','disconnect','report','backup','forensic']},
+      hints:["💡 First priority in any breach: CONTAIN it — stop the damage spreading","Disconnect or isolate the compromised server immediately","Preserve all logs BEFORE making changes — logs are forensic evidence","Notify management and legal team — breaches may require legal reporting","Good answer: Isolate server → Preserve evidence → Notify stakeholders → Assess scope"],
+      correctAnswer:"Hour 1: 1) ISOLATE — disconnect affected server to stop further theft. 2) PRESERVE — save all logs and network traffic before anything is modified (forensic evidence). 3) NOTIFY — alert security team, management, and legal. Do NOT patch immediately — preserve evidence first."
+    }
+  ],
+
+  /* ── DEFAULT (general) ── */
+  'default': [
+    { level:'Basic', icon:'💡',
+      q:"Tell me about a time you solved a problem step by step. What was the problem, how did you break it down, and what did you learn?",
+      example_good:"Once my project code had a bug and was not showing correct output. I re-read the error message carefully. Then I checked each part of the code one by one. I found a variable was spelled wrong. I fixed it and it worked. I learned to always read error messages carefully instead of randomly changing code.",
+      keywords:{high:['problem','step','analyze','identify','debug','break down','check','test','fix','learn','method','approach','solution','logical','systematic']},
+      hints:["💡 Think of any real problem you solved — technical or non-technical","Break it into steps: 1) What was the problem? 2) How did you find the cause? 3) How did you fix it?","Keywords: systematic, step by step, identified the cause, tested the fix","A professional describes their THINKING PROCESS, not just the result","Good answer: problem → how you broke it down → what you tried → what worked → what you learned"],
+      correctAnswer:"I had a bug where a form was not submitting. I broke it down: 1) Read the error message. 2) Checked the HTML form. 3) Found the JavaScript event listener was missing. 4) Added it and tested. I learned to always check the browser console first and work systematically."
+    },
+    { level:'Medium', icon:'⚖️',
+      q:"Your manager asks you to finish a task by tomorrow but you realize it will take 3 days to do it properly. What do you do?",
+      example_good:"I would not silently agree and then miss the deadline. I would talk to my manager honestly and explain 3 days are needed to do it properly. I would offer options — deliver a basic version tomorrow and the complete version in 3 days — so the manager can make an informed decision.",
+      keywords:{high:['communicate','honest','explain','priority','estimate','negotiate','deadline','option','alternative','transparency','inform','realistic','plan','scope','clarify']},
+      hints:["💡 This tests professional honesty and communication — not technical skills","Never silently agree to an impossible deadline — creates bigger problems later","Offer options: 'I can deliver X by tomorrow and complete Y in 3 days'","Keywords: honest communication, realistic estimate, scope negotiation","Good answer: communicate honestly + give realistic timeline + offer partial delivery option"],
+      correctAnswer:"I would communicate honestly with my manager immediately. I would explain why 3 days are needed and offer options: deliver a basic version tomorrow and the complete tested version in 3 days. This shows professionalism and helps the manager plan."
+    },
+    { level:'Advanced', icon:'🔐',
+      q:"You find a serious bug just before a product launch. Fixing it will delay the launch by 2 days. Your team lead says to ship it anyway. What do you do?",
+      example_good:"I would not just obey without raising the concern. I would clearly explain the bug's impact on users to my team lead. I would document the issue in writing so there is a record. If the team lead still insists, I would escalate to the project manager because shipping a serious bug can harm users and damage the company's reputation.",
+      keywords:{high:['escalate','document','risk','communicate','user','impact','report','responsibility','stakeholder','ethical','written','record','protect','inform','decision']},
+      hints:["💡 This tests professional ethics and courage to speak up","First: clearly explain the IMPACT of the bug on users","Document the issue in writing — email or ticket — for accountability","If overruled, escalate to a higher authority — this is ethical and professional","Good answer: communicate risk → document → escalate if needed → protect users"],
+      correctAnswer:"I would clearly communicate the bug's user impact to my team lead and document it in writing. If overruled, I would escalate to the project manager. Shipping a known serious bug is an ethical issue — I have a responsibility to inform decision-makers and protect users."
+    }
+  ]
+};
+
+async function startNLPEvaluation(){
+  state.nlpIndex=0;
+  state.nlpScores=[];
+  state.nlpHintCount=0;
+  const domainLabel=state.selectedDomainName?`<b>${state.selectedDomainName}</b>`:'your domain';
+  const roleLabel=state.currentRoleId?` — Role #${state.currentRoleId}`:'';
+  addBotMsg(`<div style="background:linear-gradient(135deg,#f3e5f5,#e8f5e9);border-radius:14px;padding:14px 18px;">
+    🧠 <b>Phase 2: Scenario-Based Evaluation</b><br>
+    <div style="font-family:'Lexend',sans-serif;font-size:12px;color:#555;margin-top:6px;">
+      ✦ Domain: ${domainLabel}${roleLabel} &nbsp;|&nbsp; ✦ 3 questions &nbsp;|&nbsp; ✦ Type your answer below<br>
+      ✦ Use the 💡 <b>Get Hint</b> button if you are stuck<br>
+      ✦ Write at least <b>2 sentences</b> for a fair score
+    </div>
+  </div>`);
+  showSkeleton();
+  try{
+    const url=`${API}/nlp-questions?roleId=${state.currentRoleId||''}&domainId=${state.selectedDomainId||''}`;
+    const res=await rateLimitedFetch(url);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const questions=Array.isArray(data)?data:(data.questions||[]);
+    if(!questions||questions.length===0) throw new Error('No questions returned');
+    state.nlpQuestions=questions;
+  }catch(e){
+    console.warn('DB fetch failed, using local questions:',e.message);
+    state.nlpQuestions=getLocalNLPFallback();
+  }
+  hideSkeleton();
+  setTimeout(askNLPQuestion,600);
+}
+
+function getLocalNLPFallback(){
+  /* Fallback questions used ONLY if the API /nlp-questions is not yet set up */
+  return[
+    {level:'Basic',icon:'💡',q:'What is your chosen domain? Explain it in simple terms and give one real-life use case.',
+     example_good:'My domain is Web Development. It means creating websites and web applications. A real use case is building an online shopping website where users can browse products and make payments.',
+     hints:['💡 Start by defining your domain in one sentence','Give one real product or system built using your domain','Use words like: build, create, develop, design, connect','Think of a company or app that uses this technology','Good answer: domain definition + one specific real-world example'],
+     keywords:{high:['build','create','develop','design','system','application','real','use case','example','technology','user','product']},
+     correctAnswer:'[Domain] is the practice of [definition]. Example: [specific real product or system] uses this to [achieve something for users].'},
+    {level:'Medium',icon:'⚡',q:'You are given a task but you do not fully understand the requirements. What do you do before starting?',
+     example_good:'I would not start immediately. I would ask my manager or client clarifying questions: what is the exact expected output, what are the edge cases, what is the deadline, and what tools should I use. I would write down the requirements and get approval before starting.',
+     hints:['💡 Never start work on unclear requirements — it wastes time','What questions would clarify what is needed?','Keywords: clarify, document, confirm, requirements, scope','A good developer always confirms understanding before coding','Good answer: ask questions + document requirements + confirm before starting'],
+     keywords:{high:['clarify','ask','confirm','requirements','document','understand','question','scope','deadline','approval','communicate','plan']},
+     correctAnswer:'I would ask clarifying questions before starting: What is the expected output? What are the edge cases? What is the deadline? I would document the answers and get confirmation, then start work with a clear plan.'},
+    {level:'Advanced',icon:'🔐',q:'Your project has a deadline tomorrow but you discover a major bug today. The bug affects only 5% of users. What do you do?',
+     example_good:'I would immediately inform my team lead and explain the situation honestly. I would assess the impact — what exactly happens to those 5% of users, is it data loss or just a display issue? If it is minor I might ship with a known issue documented. If it causes data loss or security risk I would delay and fix it first.',
+     hints:['💡 This is about professional judgment and communication — not just technical','First: inform your team lead immediately — do not hide it','Assess severity: data loss/security = must fix. Minor display bug = maybe ship','Keywords: communicate, assess, impact, stakeholder, decision','Good answer: inform + assess impact + present options + let the team decide'],
+     keywords:{high:['inform','communicate','assess','impact','stakeholder','risk','decision','severity','document','delay','fix','honest','team','priority']},
+     correctAnswer:'Immediately inform the team lead. Assess the impact: if it causes data loss or security issues = delay and fix. If it is a minor display bug = ship with the issue documented and plan a hotfix. Always communicate proactively — never hide problems from the team.'}
+  ];
+}
+
+function askNLPQuestion(){
+  if(state.nlpIndex >= state.nlpQuestions.length){ showNLPResults(); return; }
+  const q = state.nlpQuestions[state.nlpIndex];
+  state.nlpHintCount = 0;
+  const levelColors = {Basic:'#27ae60', Medium:'#ff9800', Advanced:'#1565c0', Expert:'#c2185b'};
+  const color = levelColors[q.level]||'#8e24aa';
+  const exampleHtml = q.example_good ? `
+    <div style="margin-top:12px;background:white;border:1px solid ${color}33;border-radius:10px;padding:10px 14px;">
+      <div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:${color};text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">✅ Example of a Good Answer</div>
+      <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;line-height:1.6;font-style:italic;">"${q.example_good}"</div>
+    </div>` : '';
+  addBotMsg(`<div style="background:linear-gradient(135deg,${color}10,${color}05);border:1.5px solid ${color}44;border-radius:14px;padding:16px 18px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span style="font-size:22px;">${q.icon}</span>
+      <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:${color};">Q${state.nlpIndex+1}/3 — ${q.level} Level</span>
+      <span style="margin-left:auto;font-family:'Lexend',sans-serif;font-size:10px;background:${color}20;color:${color};padding:2px 10px;border-radius:10px;cursor:pointer;" onclick="useNLPHint()">💡 Get Hint (${5-(state.nlpHintCount||0)} left)</span>
+    </div>
+    <div style="font-family:'Nunito',sans-serif;font-size:14px;color:var(--text-main);line-height:1.75;margin-bottom:10px;font-weight:600;border-left:3px solid ${color};padding-left:10px;">${q.q}</div>
+    ${exampleHtml}
+  </div>
+  <div style="font-family:'Lexend',sans-serif;font-size:11px;color:var(--text-muted);margin-top:8px;">✍️ <b>Type your answer</b> in the box below — write at least 2 sentences. Press <b>Enter</b> or <b>➤</b> to submit.</div>`);
+  state.nlpMode = true;
+  const inp = document.getElementById('user-input');
+  inp.placeholder = "✍️ Type your answer here (2+ sentences) and press Enter...";
+  inp.focus();
+}
+
+function useNLPHint(){
+  if(!state.nlpMode) return;
+  const q = state.nlpQuestions[state.nlpIndex];
+  state.nlpHintCount = (state.nlpHintCount||0) + 1;
+  if(state.nlpHintCount <= 5){
+    const hint = q.hints[state.nlpHintCount-1];
+    const isLast = state.nlpHintCount === 5;
+    addBotMsg(`<div style="border-radius:12px;overflow:hidden;">
+      <!-- HINT SECTION -->
+      <div style="background:#fff8e1;border-left:4px solid #ffb300;padding:10px 14px;">
+        <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#e65100;margin-bottom:4px;">
+          💡 HINT ${state.nlpHintCount}/5 — <span style="font-style:italic;font-weight:400;">Read this, then type your own answer below</span>
+        </div>
+        <div style="font-family:'Lexend',sans-serif;font-size:12px;color:#555;">${hint}</div>
+      </div>
+      <!-- MODEL ANSWER SECTION (only on hint 5) -->
+      ${isLast ? `
+      <div style="background:#fce4ec;border-left:4px solid #e91e63;padding:12px 14px;margin-top:2px;">
+        <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#c2185b;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">
+          📝 Complete Model Answer — All 5 hints used
+        </div>
+        <div style="background:white;border-radius:8px;padding:10px 12px;font-family:'Lexend',sans-serif;font-size:12px;color:#333;line-height:1.7;border:1px solid #f48fb1;">
+          ${q.correctAnswer}
+        </div>
+        <div style="font-family:'Lexend',sans-serif;font-size:10px;color:#b71c1c;margin-top:8px;font-weight:600;">
+          ⚠️ Since the answer was revealed, this question is automatically scored 0/3.<br>
+          ✅ The NEXT question will start in 2 seconds — you can still score well overall!
+        </div>
+      </div>` : ''}
+    </div>`);
+    if(state.nlpHintCount===5){
+      /* Auto mark as 0 and move to next */
+      const levelCol = {Medium:'#ff9800',Advanced:'#1565c0',Expert:'#c2185b'};
+      const col = levelCol[q.level]||'#e53935';
+      state.nlpScores.push({q:q.q,level:q.level,score:0,label:'📘 Beginner',color:'#e53935',highHits:[],answer:'[Answer revealed via hints]'});
+      state.nlpMode = false;
+      document.getElementById('user-input').placeholder='Type message here...';
+      state.nlpIndex++;
+      setTimeout(()=>{
+        if(state.nlpIndex < state.nlpQuestions.length) askNLPQuestion();
+        else showNLPResults();
+      },2000);
+    }
+  }
+}
+
+function processNLPAnswer(answer){
+  if(!state.nlpMode) return false;
+  const trimmed = answer.trim();
+  const wordCount = trimmed.split(/\s+/).filter(w=>w.length>0).length;
+  /* ── Reject short/invalid answers ── */
+  const invalidShort=['yes','no','ok','okay','idk','skip','pass','next','done','fine','sure','maybe','hmm','nope','yep','hi','hello','what'];
+  if(wordCount<5 || invalidShort.includes(trimmed.toLowerCase())){
+    addBotMsg(`<div style="background:#fff3e0;border-left:4px solid #ff9800;border-radius:10px;padding:10px 14px;">
+      ⚠️ <b>Please write a proper answer</b> — at least 5 words explaining your approach.<br>
+      <small style="color:#e65100;font-family:'Lexend',sans-serif;">Single words or very short replies won't be evaluated. Use the 💡 <b>Get Hint</b> button if you need help thinking through it!</small>
+    </div>`);
+    return true;
+  }
+  const q     = state.nlpQuestions[state.nlpIndex];
+  const lower = trimmed.toLowerCase();
+  const highHits = q.keywords.high.filter(k=>lower.includes(k.toLowerCase()));
+  const uncertainPhrases=['i guess','i think','maybe','not sure','probably','idk','i dont know'];
+  const confidentPhrases=['i will','i would','we should','the solution','my approach','i can','must','immediately','first priority'];
+  const uncertainCount=uncertainPhrases.filter(p=>lower.includes(p)).length;
+  const confidentCount=confidentPhrases.filter(p=>lower.includes(p)).length;
+  let score=highHits.length>=3?3:highHits.length===2?2:highHits.length===1?1:0;
+  if(confidentCount>0) score=Math.min(3,score+0.5);
+  if(uncertainCount>1) score=Math.max(0,score-0.5);
+  if(wordCount<8) score=Math.max(0,score-1);
+  if(wordCount>25) score=Math.min(3,score+0.3);
+  if((state.nlpHintCount||0)>=3) score=Math.max(0,score-0.5);
+  score=Math.round(score);
+  const levelMap={3:'🏆 Expert',2:'🚀 Advanced',1:'⚖️ Medium',0:'📘 Beginner'};
+  const levelCol={3:'#27ae60',2:'#1565c0',1:'#ff9800',0:'#e53935'};
+  const lbl=levelMap[score]; const col=levelCol[score];
+  state.nlpScores.push({q:q.q,level:q.level,score,label:lbl,color:col,highHits,answer:trimmed.substring(0,120)});
+  const feedbackMap={
+    3:`🏆 <b>Expert Response!</b> Strong technical depth and professional clarity.`,
+    2:`🚀 <b>Advanced!</b> Good technical awareness — a bit more depth would make it perfect.`,
+    1:`⚖️ <b>Medium Level.</b> Right idea — add more specific technical keywords.`,
+    0:`📘 <b>Needs Improvement.</b> Use domain-specific technical terms and be more decisive.`
+  };
+  const detected=highHits.length>0
+    ?`<div style="margin-top:8px;">🔍 <b style="font-size:11px;font-family:'Lexend',sans-serif;">Keywords detected:</b> ${highHits.map(k=>`<span style="background:${col}20;color:${col};padding:1px 8px;border-radius:10px;font-weight:700;font-size:10px;font-family:'Lexend',sans-serif;">${k}</span>`).join(' ')}</div>`
+    :`<div style="margin-top:6px;font-family:'Lexend',sans-serif;font-size:11px;color:#e53935;">⚠️ No technical keywords detected. Use domain-specific terms next time.</div>`;
+  addBotMsg(`<div style="background:${col}10;border-left:4px solid ${col};border-radius:10px;padding:12px 16px;">
+    <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:${col};">${feedbackMap[score]}</div>
+    ${detected}
+  </div>`);
+  state.nlpMode=false;
+  state.nlpIndex++;
+  document.getElementById('user-input').placeholder='Type message here...';
+  setTimeout(()=>{
+    if(state.nlpIndex<state.nlpQuestions.length) askNLPQuestion();
+    else showNLPResults();
+  },1500);
+  return true;
+}
+
+function showNLPResults(){
+  state.nlpMode = false;
+  document.getElementById('user-input').placeholder = "Type message here...";
+  const total = state.nlpScores.reduce((a,b)=>a+b.score,0);
+  const maxTotal = state.nlpQuestions.length * 3;
+  const pct = Math.round((total/maxTotal)*100);
+  const overallLevel = pct>=80?'Expert':pct>=55?'Advanced':pct>=35?'Medium':'Beginner';
+  const overallColor = {Expert:'#27ae60',Advanced:'#1565c0',Medium:'#ff9800',Beginner:'#e53935'}[overallLevel];
+  const rows = state.nlpScores.map((s,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:${s.color}08;border-radius:10px;border:1px solid ${s.color}22;margin-bottom:8px;">
+      <div style="font-family:'Bebas Neue',cursive;font-size:20px;color:${s.color};min-width:28px;">Q${i+1}</div>
+      <div style="flex:1;">
+        <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#777;margin-bottom:3px;">${s.q.substring(0,70)}...</div>
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:${s.color};">${s.label}</div>
+        ${s.highHits.length>0?`<div style="margin-top:4px;">${s.highHits.map(k=>`<span style="background:${s.color}20;color:${s.color};padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;margin-right:3px;">${k}</span>`).join('')}</div>`:''}
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:${s.color};">${s.score}/3</div>
+    </div>`).join('');
+  addBotMsg(`<div style="background:linear-gradient(135deg,#f3e5f5,#e8f5e9);border:2px solid ${overallColor}44;border-radius:16px;padding:20px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+      <div style="font-size:36px;">🧠</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#222;">NLP Skill Evaluation Report</div>
+        <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#777;margin-top:2px;">Scenario-based subjective analysis</div>
+      </div>
+      <div style="margin-left:auto;text-align:center;">
+        <div style="font-family:'Bebas Neue',cursive;font-size:32px;color:${overallColor};letter-spacing:2px;">${pct}%</div>
+        <div style="background:${overallColor};color:white;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;padding:3px 12px;border-radius:20px;">${overallLevel}</div>
+      </div>
+    </div>
+    ${rows}
+    <div style="background:white;border-radius:10px;padding:12px 14px;margin-top:4px;border:1px solid #e0e0e0;">
+      <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:#333;margin-bottom:6px;">📊 Combined Score Summary</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="font-family:'Lexend',sans-serif;font-size:12px;color:#555;">🎯 MCQ Score: <b>${state.score}/${state.maxQuestions} (${Math.round(state.score/state.maxQuestions*100)}%)</b></div>
+        <div style="font-family:'Lexend',sans-serif;font-size:12px;color:#555;">🧠 NLP Score: <b>${total}/${maxTotal} (${pct}%)</b></div>
+        <div style="font-family:'Lexend',sans-serif;font-size:12px;color:${overallColor};font-weight:700;">🏅 Overall: <b>${overallLevel}</b></div>
+      </div>
+    </div>
+  </div>`);
+  /* Store NLP score in state for final accuracy */
+  state.nlpPercent = pct;
+  setTimeout(()=>{
+    addBotMsg("Assessing your full profile... Would you like to proceed to your career roadmap?");
+    createChips([{id:'yes',n:'✅ Yes, Show Roadmap'},{id:'no',n:'🔄 Restart'}],'id','n','confirm_assessment');
+  },1000);
+}
+
+async function renderQuizResults(){
+  const total=state.maxQuestions,score=state.score;
+  const percentage=Math.round((score/total)*100);
+  const scoreLevel=percentage>=75?'HIGH':(percentage>=40?'MEDIUM':'LOW');
+  advanceStep(5);
+  addBotMsg("🔍 Analyzing your performance...");
+  showSkeleton();
+  try{
+    const res=await fetch(`${API}/skill-gaps?domainId=${state.selectedDomainId}&scoreLevel=${scoreLevel}`);
+    const data=await res.json();
+    const chartId='chart_'+Date.now();
+    addBotMsg(`<div class="report-card" style="display:flex;align-items:center;gap:20px;"><div style="flex:0 0 140px;text-align:center;"><canvas id="${chartId}" width="140" height="140"></canvas><div style="margin-top:8px;font-weight:800;color:#8e24aa;font-family:'Syne',sans-serif;font-size:18px;">${percentage}%</div><div style="font-family:'Lexend',sans-serif;font-size:11px;color:var(--text-muted);">Ready</div></div><div style="flex:1;border-left:2px solid var(--border-clr);padding-left:18px;"><h4 style="margin:0 0 6px;font-family:'Syne',sans-serif;color:var(--text-main);">📊 Knowledge Analysis</h4><p style="font-size:.88rem;color:var(--text-muted);margin-bottom:10px;">You answered <b>${score} / ${total}</b> correctly.</p><div style="display:flex;flex-wrap:wrap;gap:5px;">${(data.skills||[]).map(s=>`<span class="skill-badge">✦ ${s}</span>`).join('')}</div></div></div>`);
+    setTimeout(()=>{const ctx=document.getElementById(chartId);if(ctx&&typeof Chart!=='undefined'){new Chart(ctx,{type:'doughnut',data:{labels:['Ready','Gap'],datasets:[{data:[score,total-score],backgroundColor:['#8e24aa','#f3e5f5'],borderWidth:0}]},options:{responsive:false,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false}}}});}},300);
+    checkBadges(score,percentage);
+    updateLeaderboard(currentUser.full_name,percentage);
+    setTimeout(()=>{hideSkeleton();handleScoreLogic();},2500);
+  }catch(e){
+    addBotMsg("⚠️ <b>Analysis skipped.</b> Proceeding...");
+    setTimeout(()=>{hideSkeleton();handleScoreLogic();},800);
+  }
+}
+
+function handleScoreLogic(){
+  const mcqPct  = Math.round((state.score / state.maxQuestions) * 100);
+  const nlpPct  = state.nlpPercent || 0;
+  /* MCQ 15-20 (75%+) AND NLP 5-9 (55%+) → Target Domain
+     MCQ 10-15 (50-74%) OR NLP 3-4 (33-54%) → Same Domain, Different Role
+     MCQ <50% → Same Role (current) */
+  const goTargetDomain = mcqPct >= 75 && nlpPct >= 55;
+  const goLateral      = (mcqPct >= 50 && mcqPct < 75) || (mcqPct >= 75 && nlpPct < 55);
+
+  addBotMsg(`<div style="background:linear-gradient(135deg,#f3e5f5,#e8f5e9);border-radius:14px;padding:14px 18px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;">
+    <div style="text-align:center;"><div style="font-family:'Lexend',sans-serif;font-size:10px;color:#777;text-transform:uppercase;letter-spacing:1px;">🎯 MCQ</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#8e24aa;">${state.score}/${state.maxQuestions}<span style="font-size:13px;"> (${mcqPct}%)</span></div></div>
+    <div style="text-align:center;"><div style="font-family:'Lexend',sans-serif;font-size:10px;color:#777;text-transform:uppercase;letter-spacing:1px;">🧠 NLP</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#1565c0;">${nlpPct}%</div></div>
+    <div style="margin-left:auto;text-align:center;"><div style="font-family:'Bebas Neue',cursive;font-size:30px;color:${goTargetDomain?'#27ae60':goLateral?'#ff9800':'#e53935'};letter-spacing:2px;">${goTargetDomain?'ADVANCED':goLateral?'LATERAL':'BASICS'}</div><div style="font-family:'Lexend',sans-serif;font-size:10px;color:#777;">Your Level</div></div>
+  </div>`);
+
+  if(goTargetDomain){
+    addBotMsg(`🚀 <span class="hl">MCQ ${mcqPct}% + NLP ${nlpPct}% — Excellent!</span> You are ready for <b>Career Advancement</b> into a new domain!`);
+    showRequiredSkills('HIGH',()=>{ setTimeout(loadTargetDomains,400); });
+  } else if(goLateral){
+    addBotMsg(`⚖️ <span class="hl">MCQ ${mcqPct}% + NLP ${nlpPct}%</span> — Good progress! Suggesting a <b>Lateral Role Shift</b> within your current domain.`);
+    showRequiredSkills('MEDIUM',()=>{
+      setTimeout(()=>{
+        addBotMsg("🔄 Select a <b>different Role</b> to move to within your domain:");
+        showSkeleton();
+        loadOptions(`roles/${state.selectedDomainId}`,'lateral_role','role_id','role_name');
+      },300);
+    });
+  } else {
+    addBotMsg(`⚠️ <span class="hl">MCQ ${mcqPct}% — Needs Work.</span> Let's master your <b>current role</b> first.`);
+    showRequiredSkills('LOW',()=>{ state.targetRoleId=state.currentRoleId; fetchRoadmap(); });
+  }
+}
+
+function loadTargetDomains(){
+  addBotMsg(`🎯 <b>Select your Target Domain</b> — where do you want to advance your career?`);
+  const loadingDiv=document.createElement('div');loadingDiv.id='domain-loading';loadingDiv.className='options-wrapper';loadingDiv.innerHTML=`<div class="options-container"><span style="font-family:'Lexend',sans-serif;font-size:13px;color:var(--text-muted);">⏳ Loading domains...</span></div>`;document.getElementById('chat-box').appendChild(loadingDiv);scrollToBottom();
+  fetch(`${API}/domains`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{const loader=document.getElementById('domain-loading');if(loader)loader.remove();if(!data||data.length===0){addBotMsg('⚠️ No domains found.');return;}const wrapper=document.createElement('div');wrapper.className='options-wrapper';const container=document.createElement('div');container.className='options-container';data.forEach(item=>{const btn=document.createElement('button');btn.className='chip';btn.textContent=item.domain_name;btn.onclick=()=>{addUserMsg(btn.textContent);container.querySelectorAll('.chip').forEach(c=>{c.disabled=true;c.style.cursor='default';if(c===btn){c.style.background='var(--accent)';c.style.color='white';}else c.style.opacity='0.5';});handleBranching('target_domain',item.domain_id,item.domain_name);};container.appendChild(btn);});wrapper.appendChild(container);document.getElementById('chat-box').appendChild(wrapper);scrollToBottom();}).catch(err=>{const loader=document.getElementById('domain-loading');if(loader)loader.remove();console.error('Domain load error:',err);addBotMsg('❌ <b>Could not load domains.</b>');showToast('Server error loading domains','error');});
+}
+
+function showRequiredSkills(level,callback){
+  fetch(`${API}/skill-gaps?domainId=${state.selectedDomainId}&scoreLevel=${level}`).then(r=>r.json()).then(data=>{const skills=data.skills||[];if(skills.length>0){const colorMap={HIGH:{bg:'#e8f5e9',border:'#4caf50',text:'#2e7d32'},MEDIUM:{bg:'#fff3e0',border:'#ff9800',text:'#e65100'},LOW:{bg:'#fce4ec',border:'#e91e63',text:'#c2185b'}};const c=colorMap[level]||colorMap.HIGH;const label=level==='HIGH'?'Career Advancement':level==='MEDIUM'?'Lateral Shift':'Your Current Role';addBotMsg(`<div style="background:${c.bg};border:1.5px solid ${c.border};border-radius:14px;padding:14px 18px;margin-top:4px;"><div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:${c.text};margin-bottom:10px;">📋 Required Skills — ${label}</div><div style="display:flex;flex-wrap:wrap;gap:8px;">${skills.map(s=>`<span style="background:white;border:1.5px solid ${c.border};color:${c.text};padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Lexend',sans-serif;">✦ ${s}</span>`).join('')}</div></div>`);scrollToBottom();}setTimeout(callback,800);}).catch(()=>{setTimeout(callback,400);});
+}
+
+async function fetchRoadmap(){showSkeleton();advanceStep(6);try{const[roadmapRes,outlookRes]=await Promise.all([rateLimitedFetch(`${API}/roadmap?roleId=${state.targetRoleId}&userType=${state.userTypeName}`),rateLimitedFetch(`${API}/future-outlook?roleId=${state.targetRoleId}`)]);const roadmapData=await roadmapRes.json();const outlookData=await outlookRes.json();const courses=roadmapData.courses||[];const jobs=roadmapData.jobs||[];state.coursesHTML=buildTable(courses.map(c=>[c.course_name,c.platform,c.skills_covered||'Core Skills']),['Course','Platform','Skills'],'Courses & Learning Path','📚');state.jobsHTML=buildTable(jobs.map(j=>[j.job_role,j.location||'Various',j.salary_range,j.major_skill||'—',j.strong_skill||'—']),['Role','Location','Salary','Major Skill','Strong Skill'],'Job Opportunities','🎯');state.outlookHTML=outlookData&&outlookData.length>0?buildOutlookTable(outlookData.map(o=>[o.future_role,o.potential_salary,o.top_locations])):null;setTimeout(()=>{addBotMsg("📚 I have your <b>Courses & Learning Path</b> ready!<br><small style='color:var(--text-muted);'>Would you like to view it?</small>");createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','confirm_courses');},600);}catch(e){addBotMsg("❌ Error fetching roadmap data.");}}
+async function fetchStartupAnalysis(roleName,subRole){addBotMsg(`🔍 Analyzing <b>${subRole}</b> under <b>${roleName}</b>...`);showSkeleton();state.startupRoleName=roleName;state.startupSubRole=subRole;const STARTUP_CONV={'Tech Founder':[{t:'CTO',s:'Equity+₹35L',d:'High',k:'Architecture'},{t:'Technical Lead',s:'₹25-50L',d:'High',k:'Full Stack'},{t:'Venture Partner',s:'₹25-50L',d:'Low',k:'Investing'},{t:'Startup Advisor',s:'₹10-25L',d:'Medium',k:'Mentoring'},{t:'Product Manager',s:'₹18-38L',d:'Very High',k:'Roadmap'},{t:'Enterprise Sales Lead',s:'₹18-35L',d:'High',k:'B2B Sales'},{t:'Solution Architect',s:'₹20-40L',d:'High',k:'Cloud'},{t:'DevRel Engineer',s:'₹14-28L',d:'High',k:'Community'},{t:'Angel Investor',s:'Returns',d:'Low',k:'Networking'},{t:'Indie Hacker',s:'Revenue',d:'Medium',k:'No-Code'}]};const STARTUP_FALLBACK=[{t:'Product Manager',s:'₹18-35L',d:'Very High',k:'Product Strategy'},{t:'BD Manager',s:'₹12-28L',d:'High',k:'Client Relations'},{t:'Growth Hacker',s:'₹10-22L',d:'Very High',k:'Data Analytics'},{t:'Startup Founder',s:'Equity',d:'High',k:'Leadership'},{t:'UX Designer',s:'₹8-20L',d:'High',k:'Figma'},{t:'CTO',s:'Equity+₹35L',d:'High',k:'Full-Stack'},{t:'Sales Lead',s:'₹10-24L',d:'Very High',k:'CRM'},{t:'Marketing Manager',s:'₹10-20L',d:'High',k:'Digital Mkt'},{t:'Operations Manager',s:'₹9-18L',d:'Medium',k:'Process Mgmt'},{t:'Investor Relations Lead',s:'₹12-25L',d:'Medium',k:'Finance'}];
+state.startupTop10HTML=buildTop10Table(STARTUP_CONV[subRole]||STARTUP_FALLBACK,subRole);
+try{const res=await rateLimitedFetch(`${API}/startup-analysis?role=${encodeURIComponent(roleName)}`);const data=await res.json();const focusRows=(data.roleFocus||[]).map(d=>[d.professional_focus,d.core_skill,d.advanced_skill||'N/A']);state.startupFocusHTML=buildTable(focusRows,['Focus','Core Skill','Advanced Skill'],'🎯 Role Focus Board','🎯');const gapRows=(data.skillsGap||[]).map(d=>[d.advanced_skill_gap,d.recommended_tool]);state.startupAnalysisHTML=buildTable(gapRows,['Skill Gap','Tool'],'🚀 Startup Tools','🛠️');}catch(e){}
+setTimeout(()=>{addBotMsg(`🔄 Would you like to see <b>Top 10 Conversion Jobs</b> for <b>${subRole}</b>?`);createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','stup_confirm_top10');},600);}
+async function fetchResearcherAnalysis(trackName,subRole){addBotMsg(`🔍 Analyzing <b>${subRole}</b> under <b>${trackName}</b>...`);showSkeleton();state.researchTrackName=trackName;state.researchSubRole=subRole;const SUBROLE_JOBS={'Data Analyst':[{t:'BI Developer',s:'₹8-18L',d:'Very High',k:'Power BI'},{t:'Data Engineer',s:'₹10-22L',d:'Very High',k:'Spark'},{t:'Analytics Manager',s:'₹15-30L',d:'High',k:'Strategy'},{t:'Tableau Developer',s:'₹7-16L',d:'High',k:'Tableau'},{t:'SQL Developer',s:'₹6-14L',d:'High',k:'SQL'},{t:'ETL Developer',s:'₹8-18L',d:'High',k:'ETL Tools'},{t:'Business Analyst',s:'₹8-20L',d:'Very High',k:'Process Analysis'},{t:'Data Architect',s:'₹18-35L',d:'High',k:'Cloud DB'},{t:'Reporting Analyst',s:'₹6-12L',d:'Medium',k:'Excel,Power BI'},{t:'Market Analyst',s:'₹6-14L',d:'High',k:'Research'}]};const TRACK_FALLBACK=[{t:'Data Analyst',s:'₹6-16L',d:'Very High',k:'SQL,Python'},{t:'BI Developer',s:'₹8-18L',d:'High',k:'Power BI'},{t:'Data Engineer',s:'₹10-22L',d:'Very High',k:'Spark'},{t:'Research Analyst',s:'₹5-14L',d:'High',k:'Excel,R'},{t:'ML Data Specialist',s:'₹10-20L',d:'High',k:'ML Pipelines'},{t:'Quant Analyst',s:'₹12-28L',d:'Medium',k:'Statistics'},{t:'Market Analyst',s:'₹5-12L',d:'High',k:'Survey Tools'},{t:'Operations Analyst',s:'₹7-15L',d:'Medium',k:'Optimization'},{t:'Data Journalist',s:'₹5-10L',d:'Medium',k:'Tableau'},{t:'Analytics Consultant',s:'₹12-25L',d:'High',k:'Strategy+Data'}];
+state.researchTop10HTML=buildTop10Table(SUBROLE_JOBS[subRole]||TRACK_FALLBACK,subRole);
+try{const res=await rateLimitedFetch(`${API}/researcher/roadmap?track=${encodeURIComponent(trackName)}`);const data=await res.json();const progRows=(data.progression||[]).map(p=>[p.career_level,p.job_role,p.description]);state.researchProgHTML=buildTable(progRows,['Level','Role','Focus'],'Career Progression — Research Track','📜');const skillRows=(data.skills||[]).map(s=>[s.skill,s.recommended_course||'N/A',s.platform]);state.researchSkillsHTML=buildTable(skillRows,['Skill','Recommended Course','Platform'],'Research Skills','📚');}catch(e){}
+setTimeout(()=>{addBotMsg(`🔄 Would you like to see <b>Top 10 Conversion Jobs</b> for <b>${subRole}</b>?`);createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','rsr_confirm_top10');},600);}
+async function fetchAcademicTrainerData(deptName,subRole){addBotMsg(`🔍 Analyzing <b>${subRole}</b> in <b>${deptName}</b>...`);showSkeleton();state.academicDeptName=deptName;state.academicSubRole=subRole;const ACAD_FALLBACK=[{t:'Assistant Professor',s:'₹8-18L',d:'High',k:'Research & Teaching'},{t:'Associate Professor',s:'₹14-28L',d:'High',k:'Subject Expertise'},{t:'EdTech Content Creator',s:'₹10-22L',d:'Very High',k:'Curriculum Design'},{t:'Corporate Trainer',s:'₹9-20L',d:'High',k:'Communication'},{t:'Curriculum Developer',s:'₹8-16L',d:'Medium',k:'Instructional Design'},{t:'Research Scientist',s:'₹12-30L',d:'Very High',k:'Domain Knowledge'},{t:'Academic Counsellor',s:'₹6-14L',d:'Medium',k:'Psychology'},{t:'Online Course Instructor',s:'₹8-18L',d:'Very High',k:'Video & LMS'},{t:'Dean / HOD',s:'₹20-40L',d:'Low',k:'Leadership'},{t:'Policy Researcher',s:'₹10-24L',d:'Medium',k:'Analysis & Writing'}];
+state.academicTop10HTML=buildTop10Table(ACAD_FALLBACK,subRole);
+try{const res=await rateLimitedFetch(`${API}/trainer/academic?dept=${encodeURIComponent(deptName)}`);const data=await res.json();if(!data.recommendations||!data.recommendations.length){setTimeout(()=>{addBotMsg(`🔄 Would you like to see <b>Top 10 Jobs</b> for <b>${subRole}</b>?`);createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','acad_confirm_top10');},600);return;}const recRows=(data.recommendations||[]).map(d=>[d.academic_domain,d.research_focus,d.recommended_activity,d.average_salary_india]);state.academicRecHTML=buildTable(recRows,['Domain','Research Focus','Key Activity','Avg Salary'],'🎓 Academic Research & Progression','🎓');const transRows=(data.transitions||[]).map(d=>[d.industry_role,d.required_skills,d.top_companies,d.average_salary_india]);state.academicTransHTML=buildTable(transRows,['Industry Role','Required Skills','Top Companies','Avg Salary'],'🏢 Industry Transition','🏢');const trendRows=(data.trends||[]).map(d=>[d.country_region,d.popular_domains,d.career_opportunities,d.average_salary]);state.academicTrendHTML=buildTable(trendRows,['Region','Domains','Opportunities','Avg Salary'],'🌍 Global Career Trends','🌍');}catch(e){}
+setTimeout(()=>{addBotMsg(`🔄 Would you like to see <b>Top 10 Jobs</b> for <b>${subRole}</b>?`);createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','acad_confirm_top10');},600);}
+async function fetchStudyPath(degId,degName){
+  showSkeleton();
+  try{
+    const res=await rateLimitedFetch(`${API}/study-path?deptId=${state.selectedDeptId}&degreeId=${degId}`);
+    const data=await res.json();
+    /* Store all sections in state so confirm handlers can access them */
+    state.studyDegName = degName;
+    state.studyAdmissionHTML = buildTable(
+      data.admission.map(a=>[a.method_name,a.required_exams,a.eligibility,a.study_mode,a.institutions,a.suitable_for]),
+      ['Method','Exams','Eligibility','Mode','Institutions','Suitable For'],
+      `Admission Process (${degName})`,'📝'
+    );
+    state.studyOutcomesHTML = (data.outcomes&&data.outcomes.length>0) ? buildTable(
+      data.outcomes.map(o=>[o.job_role,o.work_location||'Various',o.salary_range,o.major_skills||'N/A',o.expert_skills||'N/A']),
+      ['Job Role','Location','Salary','Major Skills','Expert Skills'],'Career Outcomes','🚀'
+    ) : null;
+    const examData = getExamPrepData(degName);
+    state.studyExamHTML = buildStudyCard('📚 Exam Preparation Strategy', examData.color, `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
+        ${examData.exams.map(e=>`
+          <div style="background:white;border-radius:12px;padding:14px;border:1.5px solid ${examData.color}30;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+            <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:${examData.color};margin-bottom:6px;">${e.name}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;margin-bottom:4px;">📅 <b>Duration:</b> ${e.duration}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;margin-bottom:4px;">📖 <b>Subjects:</b> ${e.subjects}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;margin-bottom:4px;">🎯 <b>Score Target:</b> ${e.target}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;">⏱ <b>Prep Time:</b> ${e.prep}</div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:14px;padding:12px 16px;background:${examData.color}10;border-radius:10px;border-left:4px solid ${examData.color};">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:${examData.color};margin-bottom:6px;">💡 Pro Tips</div>
+        ${examData.tips.map(t=>`<div style="font-family:'Lexend',sans-serif;font-size:11px;color:#444;margin-bottom:3px;">✦ ${t}</div>`).join('')}
+      </div>`);
+    state.studyPlanHTML = buildStudyCard('🗓️ 6-Month Study Roadmap', '#7b2cbf', `
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        ${getStudyPlan(degName).map((p,i)=>`
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:${['#f3e5f5','#e8f5e9','#e3f2fd','#fff3e0','#fce4ec','#e0f7fa'][i]};border-radius:10px;">
+            <div style="font-family:'Bebas Neue',cursive;font-size:18px;color:${['#7b2cbf','#2e7d32','#1565c0','#e65100','#c2185b','#00695c'][i]};min-width:36px;">M${i+1}</div>
+            <div><div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:#222;">${p.focus}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;margin-top:2px;">${p.tasks}</div></div>
+          </div>`).join('')}
+      </div>`);
+    state.studyResourcesHTML = buildStudyCard('🌐 Free Study Resources', '#1565c0', `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;">
+        ${getFreeResources(degName).map(r=>`
+          <div style="text-align:center;padding:12px 8px;background:white;border-radius:12px;border:1px solid #e0e0e0;box-shadow:0 2px 6px rgba(0,0,0,.05);">
+            <div style="font-size:22px;margin-bottom:6px;">${r.icon}</div>
+            <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#1565c0;">${r.name}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:10px;color:#777;margin-top:3px;">${r.desc}</div>
+          </div>`).join('')}
+      </div>`);
+    state.studyScholarHTML = buildStudyCard('🎓 Scholarships & Funding', '#27ae60', `
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        ${getScholarships(degName).map(s=>`
+          <div style="display:flex;align-items:center;gap:14px;padding:10px 14px;background:white;border-radius:10px;border:1px solid #e0e0e0;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+            <div style="font-size:24px;">${s.icon}</div>
+            <div style="flex:1;"><div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:#1a3a2a;">${s.name}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:11px;color:#555;">${s.details}</div></div>
+            <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:#27ae60;white-space:nowrap;">${s.amount}</div>
+          </div>`).join('')}
+      </div>`);
+    state.studyCollegeHTML = buildStudyCard('🏛️ How to Choose the Right College', '#e65100', `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+        ${[
+          {icon:'📊',label:'NIRF / QS Ranking',tip:'Check national & global rankings for your domain'},
+          {icon:'🔬',label:'Research Labs',tip:'Look for funded labs & publication track record'},
+          {icon:'👨‍🏫',label:'Faculty Profile',tip:'Check PhD qualified, industry experienced faculty'},
+          {icon:'💰',label:'Fee vs ROI',tip:'Compare placement salary vs total course fee'},
+          {icon:'🤝',label:'Industry Tie-ups',tip:'MoUs with companies = better internship chances'},
+          {icon:'🏠',label:'Hostel & Campus',tip:'Check safety, internet, library, and lab facilities'}
+        ].map(c=>`
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#fff3e0;border-radius:10px;border:1px solid #ffe0b2;">
+            <span style="font-size:20px;">${c.icon}</span>
+            <div><div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#e65100;">${c.label}</div>
+            <div style="font-family:'Lexend',sans-serif;font-size:10px;color:#555;margin-top:2px;">${c.tip}</div></div>
+          </div>`).join('')}
+      </div>`);
+
+    /* ── STEP 1: Ask about Admission Process ── */
+    addBotMsg(`📝 I have your <b>Admission Process</b> for <b>${degName}</b> ready!<br><small style="color:var(--text-muted);">Would you like to view it?</small>`);
+    createChips([{id:'yes',n:'✅ Yes, Show It'},{id:'no',n:'⏭️ Skip'}],'id','n','study_admission');
+  }catch(e){console.error(e);}
+}
+
+/* ── STUDY HELPER FUNCTIONS ── */
+function buildStudyCard(title, color, innerHtml){
+  return `<div style="background:white;border:2px solid ${color}22;border-radius:16px;padding:18px 20px;margin-top:10px;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:${color};margin-bottom:4px;">${title}</div>
+    ${innerHtml}
+  </div>`;
+}
+
+function getExamPrepData(deg){
+  if(deg.toLowerCase().includes('phd')) return {
+    color:'#c2185b',
+    exams:[
+      {name:'GATE',duration:'3 hrs',subjects:'Core CS + Math',target:'Score 700+',prep:'6–12 months'},
+      {name:'UGC-NET',duration:'3 hrs',subjects:'CS + Research Methods',target:'JRF Qualify',prep:'4–6 months'},
+      {name:'CSIR-NET',duration:'3 hrs',subjects:'Science & CS',target:'JRF / Lecturership',prep:'4–6 months'},
+      {name:'University Interview',duration:'30–60 min',subjects:'Research Proposal',target:'Clear SOP Review',prep:'1–2 months'}
+    ],
+    tips:['Write a strong Research Statement of Purpose (SOP)','Contact professors before applying','Read 5+ recent papers in your target research area','Prepare for technical + research aptitude questions']
+  };
+  return {
+    color:'#1565c0',
+    exams:[
+      {name:'GATE',duration:'3 hrs',subjects:'Core CS, Algorithms, OS, DBMS',target:'Score 600+',prep:'6 months'},
+      {name:'TANCET',duration:'2 hrs',subjects:'Engineering Maths + CS',target:'Top 500 rank',prep:'3 months'},
+      {name:'GRE (Abroad)',duration:'3 hrs 45 min',subjects:'Verbal, Quant, AWA',target:'320+ score',prep:'3–4 months'},
+      {name:'University Test',duration:'1–2 hrs',subjects:'CS Fundamentals',target:'70%+',prep:'1 month'}
+    ],
+    tips:['Start GATE prep with NPTEL video lectures (free)','Solve 10 years of previous GATE papers','For GRE: focus on vocabulary and quant shortcuts','Apply to 5–8 colleges with mix of reach/safe schools']
+  };
+}
+
+function getStudyPlan(deg){
+  if(deg.toLowerCase().includes('phd')) return [
+    {focus:'Literature Review',tasks:'Read 20+ papers, identify research gap, build reference library'},
+    {focus:'Research Proposal',tasks:'Draft SOP, define methodology, get mentor feedback'},
+    {focus:'Entrance Prep',tasks:'GATE/UGC-NET mock tests daily, join study group'},
+    {focus:'Application Phase',tasks:'Apply to universities, prepare for interviews, email professors'},
+    {focus:'Interview Prep',tasks:'Practice research presentation, technical Q&A, publication review'},
+    {focus:'Final Push',tasks:'Revise SOP, apply for scholarships, confirm admissions'}
+  ];
+  return [
+    {focus:'Foundation & Syllabus',tasks:'Download GATE syllabus, organize subjects by weightage, collect standard books'},
+    {focus:'Core Subjects',tasks:'Data Structures, Algorithms, DBMS — complete theory + 100 problems each'},
+    {focus:'Advanced Subjects',tasks:'OS, Computer Networks, TOC, Compiler Design — notes + mock tests'},
+    {focus:'Full Mock Tests',tasks:'2 full GATE mocks/week, analyze weak areas, revise formula sheets'},
+    {focus:'Revision + Applications',tasks:'Shortlist colleges, fill applications, prepare SOP and LORs'},
+    {focus:'Interview & Final Prep',tasks:'Group discussion practice, technical interview mock, confirm documents'}
+  ];
+}
+
+function getFreeResources(deg){
+  return [
+    {icon:'🎥',name:'NPTEL',desc:'Free IIT lectures for all CS subjects'},
+    {icon:'📘',name:'GeeksforGeeks',desc:'DS, Algo, GATE prep articles'},
+    {icon:'🧠',name:'Khan Academy',desc:'Math & logic foundations'},
+    {icon:'💻',name:'MIT OpenCourseWare',desc:'World-class CS course notes'},
+    {icon:'📄',name:'GATE Overflow',desc:'Previous year Q&A community'},
+    {icon:'🌍',name:'Coursera (Audit)',desc:'Free audit on top university courses'},
+    {icon:'📚',name:'arXiv.org',desc:'Free research papers (PhD focus)'},
+    {icon:'🎯',name:'Unacademy Free',desc:'GATE live classes & quizzes'},
+    {icon:'📝',name:'GradCafe',desc:'Admit results, SOP examples'}
+  ];
+}
+
+function getScholarships(deg){
+  if(deg.toLowerCase().includes('phd')) return [
+    {icon:'🏅',name:'GATE/JRF Fellowship',details:'For PhD students at IITs/NITs via GATE score',amount:'₹31,000/mo'},
+    {icon:'🇮🇳',name:'PM Research Fellowship',details:'For top BTech graduates entering PhD directly',amount:'₹70,000–80,000/mo'},
+    {icon:'🌐',name:'Fulbright-Nehru Fellowship',details:'India-US exchange for research scholars',amount:'Full funding'},
+    {icon:'🎓',name:'CSIR JRF',details:'For science & CS PhD students via NET exam',amount:'₹31,000/mo'},
+    {icon:'🏦',name:'DBT JRF',details:'Biotech/CS interdisciplinary PhD students',amount:'₹31,000/mo'}
+  ];
+  return [
+    {icon:'🏅',name:'GATE Scholarship',details:'For GATE-qualified M.Tech at IITs/NITs',amount:'₹12,400/mo'},
+    {icon:'🇮🇳',name:'National Merit Scholarship',details:'For top merit students in state universities',amount:'₹2,000/mo'},
+    {icon:'🌐',name:'Erasmus+ (Europe)',details:'Exchange scholarships for M.Tech students',amount:'€700–1,200/mo'},
+    {icon:'💼',name:'Industry Sponsorship',details:'TCS, Infosys, Wipro sponsor M.Tech employees',amount:'Varies'},
+    {icon:'🏛️',name:'State Govt. Scholarship',details:'Minority/OBC/SC/ST students — state schemes',amount:'Up to ₹50,000/yr'}
+  ];
+}
+async function fetchSkillGapReport(domainName){addBotMsg("🔄 <b>Generating Skill Gap Report...</b>");showSkeleton();try{const res=await rateLimitedFetch(`${API}/roadmap?roleId=${state.targetRoleId}&userType=${state.userTypeName}`);const data=await res.json();const skillsList=data.courses.map(c=>c.skills_covered).filter(Boolean).join(', ');addBotMsg(`📋 <b>Skill Gap Analysis</b><br>🚀 Target Domain: <b>${domainName}</b><br><br>⚙️ <b>Skills to Acquire:</b><br><div style="margin-top:6px;">${skillsList.split(',').map(s=>`<span class="skill-badge">${s.trim()}</span>`).join('')}</div>`);addBotMsg(buildTable(data.courses.map(c=>[c.course_name,c.platform,c.skills_covered||'N/A']),['Course','Platform','Skills'],'Recommended Courses','📚'));const outlookData=await(await rateLimitedFetch(`${API}/future-outlook?roleId=${state.targetRoleId}`)).json();if(outlookData&&outlookData.length>0)addBotMsg(buildOutlookTable(outlookData.map(o=>[o.future_role,o.potential_salary,o.top_locations])));setTimeout(()=>{addBotMsg("📊 <b>Performance Check:</b> Would you like to see a visualization?");createChips([{id:'y',n:'Yes'},{id:'n',n:'No'}],'id','n','viz_choice');},1000);}catch(e){console.error(e);}}
+function renderVisualization(){const total=state.questions.length,score=state.score,percentage=Math.round((score/total)*100),chartId='chart_viz_'+Date.now();addBotMsg(`<div class="report-card" style="display:flex;align-items:center;gap:18px;"><div style="flex:0 0 110px;text-align:center;"><canvas id="${chartId}" width="110" height="110"></canvas><div style="margin-top:5px;font-weight:800;font-family:'Syne',sans-serif;color:var(--text-main);">${percentage}% Ready</div></div><div style="flex:1;"><h4 style="font-family:'Syne',sans-serif;color:var(--text-main);">📊 Knowledge Analysis</h4><p style="color:var(--text-muted);">You answered <b>${score}/${total}</b> correctly.</p></div></div>`);setTimeout(()=>{new Chart(document.getElementById(chartId),{type:'doughnut',data:{labels:['Ready','Gap'],datasets:[{data:[score,total-score],backgroundColor:['#8e24aa','#fce4ec'],borderWidth:0}]},options:{responsive:false,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}});setTimeout(askMarketCheck,1500);},400);}
+function askMarketCheck(){addBotMsg("❓ <b>Market Check:</b> Would you like to check real-time job availability?");createChips([{id:'y',n:'Yes'},{id:'n',n:'No'}],'id','n','market_choice');}
+function scrollToBottom(){const b=document.getElementById('chat-box');b.scrollTop=b.scrollHeight;}
+function handleManualRestart(){
+  const inp = document.getElementById('user-input');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  /* ── NLP mode: capture typed answer ── */
+  if(state.nlpMode){
+    inp.value = '';
+    addUserMsg(txt);
+    processNLPAnswer(txt);
+    return;
+  }
+  const lower = txt.toLowerCase();
+  if(lower.includes('restart')){inp.value='';resetChat();return;}
+  if(lower==='tips'){inp.value='';openModal('tips');return;}
+  if(lower==='bookmarks'){inp.value='';openModal('bookmarks');return;}
+  if(lower==='leaderboard'){inp.value='';openModal('leaderboard');return;}
+  if(lower==='goals'){inp.value='';openModal('goals');return;}
+  const activeChips=document.querySelectorAll('.chip:not([disabled])');
+  if(activeChips.length>0){addUserMsg(txt);inp.value='';addBotMsg("👆 Please select one of the options shown above to continue.");return;}
+  addUserMsg(txt);inp.value='';
+  addBotMsg("Type <b>'restart'</b> to start over, or <b>'tips'</b> / <b>'bookmarks'</b> / <b>'goals'</b>.");
+}
+function showFinalAccuracy(userFlowType) {
+    const MODULE_ACC = { AUTH: 96, ROLE: 89, CURRENT_DOMAIN: 89, TARGET_DOMAIN: 83, COURSE_REC: 87, JOB_REC: 84 };
+    
+    setTimeout(() => {
+        try {
+            const totalQ = (state.questions && state.questions.length > 0) ? state.questions.length : 5;
+            const score = state.score || 0;
+            const quizAcc = (score / totalQ) * 100;
+            const overall = ((MODULE_ACC.AUTH + MODULE_ACC.ROLE + MODULE_ACC.CURRENT_DOMAIN + quizAcc + MODULE_ACC.TARGET_DOMAIN + MODULE_ACC.COURSE_REC + MODULE_ACC.JOB_REC) / 7).toFixed(2);
+            
+            advanceStep(7);
+            addBotMsg(`
+                <div style="background:linear-gradient(135deg,#f3e5f5,#fce4ec);padding:18px 20px;border-radius:14px;border-left:5px solid #8e24aa;margin-top:10px;display:flex;align-items:center;gap:16px;">
+                    <div style="font-size:30px;">📊</div>
+                    <div>
+                        <div style="font-family:'Syne',sans-serif;font-size:13px;color:#7b1fa2;font-weight:700;margin-bottom:2px;">Overall System Accuracy</div>
+                        <div style="font-family:'Bebas Neue',cursive;font-size:32px;color:#4a148c;letter-spacing:2px;">${overall}%</div>
+                    </div>
+                    <button onclick="openProfile()" style="margin-left:auto;background:var(--accent);color:white;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif;font-size:12px;">View Profile 👤</button>
+                </div>
+            `);
+
+            setTimeout(() => {
+                const flow = userFlowType || 'student';
+                showJourneyVisual(flow);
+                
+                setTimeout(() => {
+                    addBotMsg("🤖 Your analysis is ready. Please provide your feedback below to see community stats.");
+                    scrollToBottom();
+                    // TRIGGER FEEDBACK SECTION HERE
+                    setTimeout(showFeedbackSection, 1500);
+                }, 2300);
+            }, 1200);
+
+        } catch (e) {
+            console.error("Accuracy Display Error:", e);
+        }
+    }, 500);
+}
+// --- FEEDBACK SYSTEM LOGIC ---
+
+// Initialize global rating
+window.selectedRatingValue = 5;
+
+// 1. Function to show the Feedback UI Card
+window.showFeedbackSection = function() {
+    addBotMsg(`
+        <div style="background:var(--card-bg); border:2px solid var(--accent); border-radius:18px; padding:20px; margin-top:10px; box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+            <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:var(--accent); margin-bottom:12px;">🌟 Rate Your Experience</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Select stars and write a review to unlock Community Stats:</p>
+            
+            <div id="star-rating-row" style="display:flex; gap:10px; margin-bottom:15px; font-size:26px; cursor:pointer;">
+                <span onclick="setRating(1)" class="star-btn">★</span>
+                <span onclick="setRating(2)" class="star-btn">★</span>
+                <span onclick="setRating(3)" class="star-btn">★</span>
+                <span onclick="setRating(4)" class="star-btn">★</span>
+                <span onclick="setRating(5)" class="star-btn">★</span>
+            </div>
+
+            <input type="text" id="feedback-text-input" placeholder="Enter your review here..." 
+                   style="width:100%; padding:12px; border-radius:10px; border:1.5px solid var(--border-clr); background:var(--chat-bg); color:var(--text-main); margin-bottom:12px; outline:none;">
+            
+            <button onclick="submitUserFeedback()" class="btn-primary" style="margin:0; background:linear-gradient(135deg,#af1b7b,#e91e63); border-radius:12px; padding:14px; font-weight:800;">
+                Submit & Show My Rating
+            </button>
+        </div>
+    `);
+    // Pre-select 5 stars
+    setTimeout(() => setRating(5), 100);
+    scrollToBottom();
+};
+
+// 2. Function to light up stars
+window.setRating = function(n) {
+    window.selectedRatingValue = n;
+    const stars = document.querySelectorAll('.star-btn');
+    stars.forEach((s, i) => {
+        s.style.opacity = (i < n) ? "1" : "0.2";
+        s.style.color = (i < n) ? "#ffb300" : "#ccc";
+    });
+};
+
+// 3. Function to save feedback to the Database
+window.submitUserFeedback = async function() {
+    const feedbackText = document.getElementById('feedback-text-input').value.trim();
+    if (feedbackText.length < 3) {
+        showToast("Please write a short review!", "warning");
+        return;
+    }
+
+    const mcqPct = Math.round((state.score / (state.maxQuestions || 1)) * 100);
+    const nlpPct = state.nlpPercent || 0;
+    const finalPct = Math.round((mcqPct + nlpPct) / 2);
+    const accessCountValue = parseInt(localStorage.getItem('cs_quiz_count') || "1");
+
+    try {
+        const res = await fetch(`${API}/feedback/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: currentUser.user_id,
+                rating: window.selectedRatingValue,
+                user_type_status: state.userTypeName,
+                feedback_text: feedbackText,
+                score_percent: finalPct,
+                access_count: accessCountValue
+            })
+        });
+
+        if (res.ok) {
+            addUserMsg(feedbackText);
+            showToast("Success! 🎉", "success");
+
+            // Show Thank You Celebration
+            const celebrationId = `celebrate-${Date.now()}`;
+            addBotMsg(`
+                <div id="${celebrationId}" style="background:var(--card-bg); border-radius:24px; border:3px solid #2ecc71; padding:30px; box-shadow:0 15px 40px rgba(0,0,0,0.1); margin-top:15px; text-align:center; animation:snPop 0.5s ease;">
+                    <div style="font-size:50px; margin-bottom:10px;">🎉</div>
+                    <div style="font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:#2ecc71; margin-bottom:5px;">Thank You!</div>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Your feedback helps the community.</p>
+                    <button onclick="showOverallFeedbackReport()" class="btn-primary" style="background:linear-gradient(135deg,#2ecc71,#27ae60); margin:0; width:100%; border-radius:12px; padding:14px;">
+                        📈 View Live Impact Report
+                    </button>
+                </div>
+            `);
+            setTimeout(() => launchConfetti(document.getElementById(celebrationId)), 300);
+            scrollToBottom();
+        }
+    } catch (err) {
+        showToast("Connection error", "error");
+    }
+};
+
+// 4. Function to display the Community Impact Report (already in your code, ensure it is defined)
+async function showOverallFeedbackReport() {
+    try {
+        const res = await fetch(`${API}/feedback/overall-stats`);
+        if (!res.ok) throw new Error("Server Error");
+        const data = await res.json();
+
+        let html = `
+            <div style="background:var(--card-bg); border-radius:24px; padding:25px; border:1px solid var(--border-clr); box-shadow:0 15px 45px rgba(0,0,0,0.12); margin-top:10px;">
+                <div style="text-align:center; margin-bottom:25px;">
+                    <div style="font-family:'Bebas Neue',cursive; font-size:24px; color:var(--accent); letter-spacing:2px;">COMMUNITY IMPACT REPORT</div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; text-align:center; margin-bottom:30px;">
+                    <div style="background:var(--chat-bg); padding:18px 10px; border-radius:18px; border:1.5px solid #f0f0f0;">
+                        <div style="font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:#8e24aa;">${data.global_accuracy}%</div>
+                        <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">System Accuracy</div>
+                    </div>
+                    <div style="background:var(--chat-bg); padding:18px 10px; border-radius:18px; border:1.5px solid #f0f0f0;">
+                        <div style="font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:var(--text-main);">#${data.total_access}</div>
+                        <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Global Explorers</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <div style="font-family:'Syne',sans-serif; font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px; border-bottom:1px solid #eee; padding-bottom:5px;">Path breakdown</div>
+                    
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                    ${data.types.length > 0 ? data.types.map(t => `
+                        <div style="background:white; padding:12px 15px; border-radius:14px; border:1px solid #f0f0f0; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-weight:800; font-size:14px; color:#af1b7b;">${t.user_type}</div>
+                                <div style="font-size:10px; color:var(--text-muted);">${t.review_count} members explored</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-weight:800; color:#2ecc71; font-size:16px;">${t.sat_pct}%</div>
+                                <div style="font-size:8px; color:var(--text-muted);">SATISFACTION</div>
+                            </div>
+                        </div>
+                    `).join('') : '<div style="text-align:center; padding:10px; font-size:12px; color:#ccc;">Waiting for data...</div>'}
+                    </div>
+                </div>
+
+                <button onclick="resetChat()" class="btn-primary" style="margin-top:10px; width:100%; background:linear-gradient(135deg,#af1b7b,#e91e63); border-radius:12px; height:50px; font-weight:800;">
+                    🔄 Start New Analysis
+                </button>
+            </div>
+        `;
+        addBotMsg(html);
+        scrollToBottom();
+    } catch(e) {
+        console.error(e);
+        showToast("Error loading stats.", "error");
+    }
+}
+
+function sendContactMessage(){const msgInput=document.getElementById('contact-msg');const msg=(msgInput&&msgInput.value.trim())?msgInput.value.trim():'Hello!';fetch(`${API}/contact/save`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})}).catch(()=>{});document.getElementById('contact-form-area').style.display='none';const ty=document.getElementById('contact-thankyou');ty.style.display='block';ty.style.animation='none';ty.offsetHeight;ty.style.animation='thankYouPop .5s cubic-bezier(.34,1.56,.64,1) both';const preview=document.getElementById('thankyou-msg-preview');if(preview)preview.textContent=`"${msg.length>80?msg.substring(0,78)+'…':msg}"`;launchConfetti(ty);}
+function launchConfetti(container){const colors=['#af1b7b','#e91e63','#ffb300','#8e24aa','#2ecc71','#03a9f4','#ff6b6b'];container.style.position='relative';for(let i=0;i<18;i++){const dot=document.createElement('div');dot.className='confetti-dot';dot.style.cssText=`background:${colors[i%colors.length]};left:${20+Math.random()*60}%;top:${30+Math.random()*30}%;animation-delay:${Math.random()*.5}s;animation-duration:${.8+Math.random()*.7}s;width:${5+Math.random()*7}px;height:${5+Math.random()*7}px;`;container.appendChild(dot);setTimeout(()=>{if(dot.parentNode)dot.parentNode.removeChild(dot);},2000);}}
+function resetContactForm(){document.getElementById('contact-thankyou').style.display='none';document.getElementById('contact-form-area').style.display='block';const inp=document.getElementById('contact-msg');if(inp)inp.value='';}
+document.getElementById('user-input').addEventListener("keydown",(e)=>{if(e.key==="Enter"){e.preventDefault();handleManualRestart();}});
+document.getElementById('modal-overlay').addEventListener('click',(e)=>{if(e.target===document.getElementById('modal-overlay'))closeModal();});
+</script>
+</body>
+</html>

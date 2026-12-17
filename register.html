@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - AI Career Analyzer</title>
+    <style>
+        body { font-family: Arial; display: flex; justify-content: center; padding-top: 50px; }
+        form { display: flex; flex-direction: column; width: 300px; gap: 10px; }
+        input, select, button { padding: 10px; }
+    </style>
+</head>
+<body>
+    <form id="registerForm">
+        <h2>Create Account</h2>
+        <input type="text" id="fullName" placeholder="Full Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        
+        <label>User Type:</label>
+        <select id="userType">
+            <option value="1">Student</option>
+            <option value="2">IT Employee</option>
+            <option value="3">Trainer</option>
+        </select>
+
+        <button type="submit">Register</button>
+        <p id="message"></p>
+    </form>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                full_name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                usertype_id: document.getElementById('userType').value
+            };
+
+            const response = await fetch('http://localhost:3000/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            document.getElementById('message').innerText = result.message;
+        });
+    </script>
+</body>
+</html>
